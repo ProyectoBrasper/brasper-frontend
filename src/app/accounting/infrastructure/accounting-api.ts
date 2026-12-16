@@ -56,6 +56,10 @@ export class AccountingApi extends BaseApi {
     return this.ledgerAccountsEndpoint.createAccount(command);
   }
 
+  renameLedgerAccount(id: number, name: string): Observable<LedgerAccount> {
+    return this.ledgerAccountsEndpoint.rename(id, name);
+  }
+
   getJournalEntries(year: number, month: number): Observable<JournalEntry[]> {
     return this.journalEntriesEndpoint.getByPeriod(year, month);
   }
@@ -90,6 +94,10 @@ export class AccountingApi extends BaseApi {
 
   registerFixedAsset(command: RegisterFixedAssetCommand): Observable<FixedAsset> {
     return this.fixedAssetsEndpoint.register(command);
+  }
+
+  describeFixedAsset(id: number, description: string): Observable<FixedAsset> {
+    return this.fixedAssetsEndpoint.describe(id, description);
   }
 
   disposeFixedAsset(id: number, command: DisposeFixedAssetCommand): Observable<FixedAsset> {

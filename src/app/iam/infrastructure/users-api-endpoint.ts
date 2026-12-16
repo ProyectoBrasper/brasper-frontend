@@ -20,6 +20,14 @@ export class UsersApiEndpoint extends BaseApiEndpoint<User, UserResource, UsersR
     );
   }
 
+  /** `PUT /users/{id}` `{fullName}` (admin): the username and the role do not change. Not `update`: base endpoint. */
+  rename(id: number, fullName: string): Observable<User> {
+    return this.http.put<UserResource>(`${this.endpointUrl}/${id}`, { fullName: fullName.trim() }).pipe(
+      map((resource) => this.assembler.toEntityFromResource(resource)),
+      catchError(this.handleError('Failed to rename user')),
+    );
+  }
+
   changeRole(id: number, role: Role): Observable<User> {
     return this.http.put<UserResource>(`${this.endpointUrl}/${id}/role`, { role }).pipe(
       map((resource) => this.assembler.toEntityFromResource(resource)),

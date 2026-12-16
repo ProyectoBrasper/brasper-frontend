@@ -122,6 +122,15 @@ package "app" {
           +onPrevious(): void
           +onNext(): void
         }
+        class EditTextDialog <<Component>> {
+          +data: EditTextData
+          +textForm: FormGroup
+          +{static} edit(dialog: MatDialog, data: EditTextData): Observable<string>
+          +onSave(): void
+          +onCancel(): void
+        }
+        note right of EditTextDialog : One required text (a name, a description).
+Emits only a changed, trimmed text.
         class ConfirmDialog <<Component>> {
           -dialogRef: MatDialogRef<ConfirmDialog>
           +data: {title: string, message: string}

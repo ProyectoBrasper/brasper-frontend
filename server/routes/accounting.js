@@ -41,6 +41,16 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     ledgerAccounts().push(account).write();
     res.status(201).json(account);
   });
+
+  // Rename (backend LedgerAccountsController.rename): @Valid name 1–200 (400), then the account (404). Code and type stay.
+  server.put('/api/v1/ledger-accounts/:id', requireRoles(...WRITERS), (req, res) => {
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    if (!name || name.length > 200) return problem(res, 400, 'Bad Request', 'El nombre es obligatorio (hasta 200 caracteres).');
+    const account = ledgerAccounts().find({ id: Number(req.params.id) }).value();
+    if (!account) return problem(res, 404, 'Not Found', 'Una cuenta contable del asiento no existe.');
+    ledgerAccounts().find({ id: account.id }).assign({ name }).write();
+    res.json(ledgerAccounts().find({ id: account.id }).value());
+  });
   server.use('/api/v1/ledger-accounts', requireRoles(...READERS));
 
   // ---------- Journal entries ----------
@@ -403,6 +413,19 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     const asset = assets().find({ id: Number(req.params.id) }).value();
     if (!asset) return problem(res, 404, 'Not Found', 'Activo fijo no encontrado.');
     res.json(assetResource(asset));
+  });
+
+  // Describe (backend FixedAssetsController.describe): @Valid description 1–300 (400), then the asset (404). Only the
+  // description changes, also on a disposed asset.
+  server.put('/api/v1/fixed-assets/:id', requireRoles(...WRITERS), (req, res) => {
+    const description = typeof req.body?.description === 'string' ? req.body.description.trim() : '';
+    if (!description || description.length > 300) {
+      return problem(res, 400, 'Bad Request', 'La descripción es obligatoria (hasta 300 caracteres).');
+    }
+    const asset = assets().find({ id: Number(req.params.id) }).value();
+    if (!asset) return problem(res, 404, 'Not Found', 'Activo fijo no encontrado.');
+    assets().find({ id: asset.id }).assign({ description }).write();
+    res.json(assetResource(assets().find({ id: asset.id }).value()));
   });
 
   // Register, like FixedAssetCommandService: @Valid (400), a currency other than PEN (422), the IGV with the rate in

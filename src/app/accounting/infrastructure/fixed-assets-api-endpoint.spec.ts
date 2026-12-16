@@ -110,4 +110,13 @@ describe('FixedAssetsApiEndpoint', () => {
       .flush({ detail: 'Por ahora los activos fijos solo se registran en PEN.' }, { status: 422, statusText: 'Unprocessable Entity' });
     await expect(result).rejects.toThrow('Por ahora los activos fijos solo se registran en PEN.');
   });
+
+  it('corrects the description with PUT /fixed-assets/{id}', async () => {
+    const result = firstValueFrom(endpoint.describe(1, ' Laptops Dell (4) '));
+    const request = http.expectOne((r) => r.url.endsWith('/fixed-assets/1'));
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ description: 'Laptops Dell (4)' });
+    request.flush({ ...resource, description: 'Laptops Dell (4)' });
+    expect((await result).description).toBe('Laptops Dell (4)');
+  });
 });

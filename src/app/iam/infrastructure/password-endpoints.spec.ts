@@ -51,4 +51,13 @@ describe('password and reactivation endpoints', () => {
     request.flush({ id: 5, username: 'pramos', fullName: 'Pedro Ramos', role: 'ROLE_ENGINEER', active: true });
     expect((await result).active).toBe(true);
   });
+
+  it('corrects a user full name with PUT /users/{id}', async () => {
+    const result = firstValueFrom(new UsersApiEndpoint(client).rename(5, ' Pedro Ramos Díaz '));
+    const request = http.expectOne((r) => r.url.endsWith('/users/5'));
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ fullName: 'Pedro Ramos Díaz' });
+    request.flush({ id: 5, username: 'pramos', fullName: 'Pedro Ramos Díaz', role: 'ROLE_ENGINEER', active: true });
+    expect((await result).fullName).toBe('Pedro Ramos Díaz');
+  });
 });

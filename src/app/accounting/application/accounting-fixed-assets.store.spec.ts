@@ -40,6 +40,7 @@ describe('AccountingStore — fixed assets', () => {
       getFixedAssets: vi.fn().mockReturnValue(of([assetFixture()])),
       registerFixedAsset: vi.fn(),
       disposeFixedAsset: vi.fn(),
+      describeFixedAsset: vi.fn(),
       runMonthlyDepreciation: vi.fn(),
       getJournalEntries: vi.fn().mockReturnValue(of([])),
     };
@@ -85,5 +86,13 @@ describe('AccountingStore — fixed assets', () => {
     expect(store.error()).toBe('La vida útil debe estar entre 1 y 600 meses.');
     expect(store.fixedAssets()).toHaveLength(1);
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('replaces the asset with its corrected description', () => {
+    api['describeFixedAsset'].mockReturnValue(of(assetFixture({ description: 'Laptops Dell (4)' })));
+    const store = createStore();
+    store.describeFixedAsset(1, 'Laptops Dell (4)');
+    expect(api['describeFixedAsset']).toHaveBeenCalledWith(1, 'Laptops Dell (4)');
+    expect(store.fixedAssets().map((asset) => asset.description)).toEqual(['Laptops Dell (4)']);
   });
 });

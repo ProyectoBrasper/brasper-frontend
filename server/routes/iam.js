@@ -77,6 +77,18 @@ module.exports = (server, { db, problem, requireRoles, nextId, tokenUser }) => {
     res.status(201).json(withoutPassword(user));
   });
 
+  // Rename (backend UsersController.rename, admin only): @NotBlank @Size(max = 150) (400), then the user (404).
+  server.put('/api/v1/users/:id', requireAdmin, (req, res) => {
+    const fullName = typeof req.body?.fullName === 'string' ? req.body.fullName.trim() : '';
+    if (!fullName || fullName.length > 150) {
+      return problem(res, 400, 'Bad Request', 'El nombre completo es obligatorio (hasta 150 caracteres).');
+    }
+    const user = users().find({ id: Number(req.params.id) }).value();
+    if (!user) return problem(res, 404, 'Not Found', 'Usuario no encontrado.');
+    users().find({ id: user.id }).assign({ fullName }).write();
+    res.json(withoutPassword(users().find({ id: user.id }).value()));
+  });
+
   server.put('/api/v1/users/:id/role', requireAdmin, (req, res) => {
     const user = users().find({ id: Number(req.params.id) }).value();
     if (!user) return problem(res, 404, 'Not Found', 'Usuario no encontrado.');
