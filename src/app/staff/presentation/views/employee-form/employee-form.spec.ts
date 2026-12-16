@@ -8,8 +8,7 @@ import { StaffStore } from '../../../application/staff.store';
 import { Employee } from '../../../domain/model/employee.entity';
 import { EmployeeForm } from './employee-form';
 
-// The first test compiles the form with Material; with the full suite running in parallel it can pass 5 s.
-describe('EmployeeForm when correcting an employee', { timeout: 20_000 }, () => {
+describe('EmployeeForm when correcting an employee', () => {
   it('lets the name be corrected, keeps the DNI and the hiring date locked, and sends the name', () => {
     const employee = new Employee({
       id: 7,

@@ -29,4 +29,10 @@ describe('ClientAssembler', () => {
       email: 'a@b.pe',
     });
   });
+
+  it('reads active and treats a missing flag as active', () => {
+    const base = { id: 6, businessName: 'Nueva S.A.C.', ruc: '20999999991', contactName: null, phone: null, email: null };
+    expect(assembler.toEntityFromResource({ ...base, active: false }).active).toBe(false);
+    expect(assembler.toEntityFromResource(base).active).toBe(true);
+  });
 });

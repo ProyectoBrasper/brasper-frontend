@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, input, OnInit } from '@angular/core';
+import { activeOnly } from '../../../../shared/presentation/active-filter';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -65,8 +66,11 @@ export class ProjectForm extends BaseForm implements OnInit {
   });
   /** A completed or cancelled project cannot be edited (backend rule). */
   readonly isLocked = computed(() => !!this.project() && !this.project()!.isOpen());
+  /** A new project takes only active clients; editing keeps showing the one it has (the client does not change). */
   readonly clients = computed(() =>
-    [...this.projectsStore.clients()].sort((a, b) => a.businessName.localeCompare(b.businessName, 'es')),
+    (this.isEdit() ? [...this.projectsStore.clients()] : activeOnly(this.projectsStore.clients())).sort((a, b) =>
+      a.businessName.localeCompare(b.businessName, 'es'),
+    ),
   );
   readonly loading = this.projectsStore.loading;
   readonly error = this.projectsStore.error;

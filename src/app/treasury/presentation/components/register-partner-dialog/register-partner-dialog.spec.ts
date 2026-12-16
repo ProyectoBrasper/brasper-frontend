@@ -4,8 +4,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { Partner } from '../../../domain/model/partner.entity';
 import { PartnerDialogData, RegisterPartnerDialog } from './register-partner-dialog';
 
-// The first test compiles the dialog with Material; with the full suite running in parallel it can pass 5 s.
-describe('RegisterPartnerDialog', { timeout: 20_000 }, () => {
+describe('RegisterPartnerDialog', () => {
   let close: ReturnType<typeof vi.fn>;
 
   const open = (data: PartnerDialogData | null) => {

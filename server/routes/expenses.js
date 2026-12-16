@@ -78,8 +78,12 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
         return problem(res, 409, 'Conflict', 'El proyecto está cancelado y no admite nuevos gastos.');
       }
     }
-    if (body.supplierId != null && !suppliers().find({ id: Number(body.supplierId) }).value()) {
-      return problem(res, 404, 'Not Found', 'Proveedor no encontrado.');
+    if (body.supplierId != null) {
+      const supplier = suppliers().find({ id: Number(body.supplierId) }).value();
+      if (!supplier) return problem(res, 404, 'Not Found', 'Proveedor no encontrado.');
+      if (supplier.active === false) {
+        return problem(res, 409, 'Conflict', 'El proveedor está desactivado: reactívalo antes de registrarle un gasto.');
+      }
     }
     if (body.bankAccountId != null && !db.get('bank-accounts').find({ id: Number(body.bankAccountId) }).value()) {
       return problem(res, 404, 'Not Found', 'Cuenta bancaria no encontrada.');
@@ -190,9 +194,26 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     res.json(expenses().find({ id: expense.id }).value());
   });
 
+  // ?active=true|false filters; records without `active` (older seeds) count as active.
   server.get('/api/v1/suppliers', requireRoles(), (req, res) => {
-    res.json(suppliers().sortBy('businessName').value());
+    const wanted = req.query.active;
+    const all = suppliers().sortBy('businessName').value().map((supplier) => ({ ...supplier, active: supplier.active ?? true }));
+    res.json(wanted === undefined ? all : all.filter((supplier) => supplier.active === (wanted === 'true')));
   });
+
+  // Deactivate / reactivate (backend suppliersController): the supplier (404), then a 409 if it already is in that state.
+  // Stored records without `active` (older seeds) count as active.
+  for (const [action, active] of [['deactivate', false], ['reactivate', true]]) {
+    server.post(`/api/v1/suppliers/:id/${action}`, requireRoles(...WRITERS), (req, res) => {
+      const record = suppliers().find({ id: Number(req.params.id) }).value();
+      if (!record) return problem(res, 404, 'Not Found', 'Proveedor no encontrado.');
+      if ((record.active ?? true) === active) {
+        return problem(res, 409, 'Conflict', active ? 'El proveedor ya está activo.' : 'El proveedor ya está desactivado.');
+      }
+      suppliers().find({ id: record.id }).assign({ active }).write();
+      res.json({ ...suppliers().find({ id: record.id }).value(), active });
+    });
+  }
 
   // A company needs a RUC; a natural person may not have one (blank counts as absent).
   server.post('/api/v1/suppliers', requireRoles(...WRITERS), (req, res) => {

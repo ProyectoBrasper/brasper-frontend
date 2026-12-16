@@ -29,8 +29,7 @@ describe('OPENING_BALANCE_VALIDATORS', () => {
   });
 });
 
-// The first test compiles the whole form with Material; with the full suite running in parallel it can pass 5 s.
-describe('BankAccountForm', { timeout: 20_000 }, () => {
+describe('BankAccountForm', () => {
   const accounts = signal<BankAccount[]>([]);
   let store: Record<string, unknown>;
   let navigate: ReturnType<typeof vi.spyOn>;

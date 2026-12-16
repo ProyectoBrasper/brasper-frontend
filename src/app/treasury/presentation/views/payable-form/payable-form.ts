@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { activeOnly } from '../../../../shared/presentation/active-filter';
 import { Component, computed, inject, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -80,8 +81,9 @@ export class PayableForm extends BaseForm implements OnInit {
   readonly months = MONTHS;
   readonly loading = this.treasuryStore.loading;
   readonly error = computed(() => this.treasuryStore.error() ?? this.expensesStore.error() ?? this.projectsStore.error());
+  /** Only active suppliers are offered for a new payable. */
   readonly suppliers = computed(() =>
-    [...this.expensesStore.suppliers()].sort((a, b) => a.businessName.localeCompare(b.businessName)),
+    activeOnly(this.expensesStore.suppliers()).sort((a, b) => a.businessName.localeCompare(b.businessName)),
   );
   readonly projects = computed(() => [...this.projectsStore.projects()].sort((a, b) => a.code.localeCompare(b.code)));
 

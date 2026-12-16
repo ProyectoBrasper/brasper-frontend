@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { Supplier } from '../domain/model/supplier.entity';
+import { SupplierType } from '../domain/model/supplier-type';
 import { of, throwError } from 'rxjs';
 import { IamStore } from '../../iam/application/iam.store';
 import { Role } from '../../iam/domain/model/role';
@@ -10,7 +12,12 @@ import { expenseFixture } from '../testing/expense-fixtures';
 import { ExpensesStore } from './expenses.store';
 
 describe('ExpensesStore', () => {
-  let api: { getExpenses: ReturnType<typeof vi.fn>; annulExpense: ReturnType<typeof vi.fn> };
+  let api: {
+    getExpenses: ReturnType<typeof vi.fn>;
+    annulExpense: ReturnType<typeof vi.fn>;
+    getSuppliers: ReturnType<typeof vi.fn>;
+    setSupplierActive: ReturnType<typeof vi.fn>;
+  };
   let role: Role;
 
   const createStore = () => {
@@ -28,6 +35,8 @@ describe('ExpensesStore', () => {
     api = {
       getExpenses: vi.fn().mockReturnValue(of([expenseFixture({ id: 1 }), expenseFixture({ id: 7, annulled: true })])),
       annulExpense: vi.fn(),
+      getSuppliers: vi.fn().mockReturnValue(of([new Supplier({ id: 2, businessName: 'Electro Andes', ruc: '20512223332', type: SupplierType.COMPANY, phone: '' })])),
+      setSupplierActive: vi.fn(),
     };
   });
 
@@ -108,5 +117,16 @@ describe('ExpensesStore', () => {
     TestBed.resetTestingModule();
     role = Role.ROLE_MANAGEMENT;
     expect(createStore().canWrite()).toBe(false);
+  });
+
+  it('replaces the supplier with its new status', () => {
+    api.setSupplierActive.mockReturnValue(
+      of(new Supplier({ id: 2, businessName: 'Electro Andes', ruc: '20512223332', type: SupplierType.COMPANY, phone: '', active: false })),
+    );
+    const store = createStore();
+    store.loadSuppliers();
+    store.setSupplierActive(2, false);
+    expect(api.setSupplierActive).toHaveBeenCalledWith(2, false);
+    expect(store.getSupplierById(2)?.active).toBe(false);
   });
 });

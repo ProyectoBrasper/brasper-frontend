@@ -94,7 +94,9 @@
     "total": "Total",
     "save": "Save",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "activeFilter": "Filter by status",
+    "activeOnly": "Active"
   },
   "signIn": {
     "title": "Sign in",
@@ -171,7 +173,16 @@
     "phone": "Phone",
     "email": "Email",
     "empty": "There are no clients yet.",
-    "rucEditHint": "Only to fix a typo; another company is a new client."
+    "rucEditHint": "Only to fix a typo; another company is a new client.",
+    "status": "Status",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivateItem": "Deactivate {{name}}",
+    "reactivateItem": "Reactivate {{name}}",
+    "deactivateTitle": "Deactivate client",
+    "deactivateMessage": "{{name}} will no longer be offered for new projects. Its projects and invoices do not change. You can reactivate it at any time.",
+    "reactivateTitle": "Reactivate client",
+    "reactivateMessage": "{{name}} will be offered again for new projects."
   },
   "projects": {
     "subtitle": "Project portfolio and progress",
@@ -419,7 +430,16 @@
     "rucOptional": "11 digits; optional for a natural person",
     "phone": "Phone",
     "empty": "No suppliers registered yet.",
-    "rucEditHint": "only to fix a typo; another company is a new supplier."
+    "rucEditHint": "only to fix a typo; another company is a new supplier.",
+    "status": "Status",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivateItem": "Deactivate {{name}}",
+    "reactivateItem": "Reactivate {{name}}",
+    "deactivateTitle": "Deactivate supplier",
+    "deactivateMessage": "{{name}} will no longer be offered for new expenses. Its expenses do not change. You can reactivate it at any time.",
+    "reactivateTitle": "Reactivate supplier",
+    "reactivateMessage": "{{name}} will be offered again for new expenses."
   },
   "paymentMethod": {
     "BANK_ACCOUNT": "Bank account",
