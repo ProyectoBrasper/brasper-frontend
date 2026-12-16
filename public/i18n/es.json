@@ -94,7 +94,9 @@
     "total": "Total",
     "save": "Guardar",
     "yes": "Sí",
-    "no": "No"
+    "no": "No",
+    "activeFilter": "Filtrar por estado",
+    "activeOnly": "Activos"
   },
   "signIn": {
     "title": "Iniciar sesión",
@@ -171,7 +173,16 @@
     "phone": "Teléfono",
     "email": "Correo electrónico",
     "empty": "Aún no hay clientes registrados.",
-    "rucEditHint": "Corrige solo un error de tipeo; si es otra empresa, registra un cliente nuevo."
+    "rucEditHint": "Corrige solo un error de tipeo; si es otra empresa, registra un cliente nuevo.",
+    "status": "Estado",
+    "deactivate": "Desactivar",
+    "reactivate": "Reactivar",
+    "deactivateItem": "Desactivar a {{name}}",
+    "reactivateItem": "Reactivar a {{name}}",
+    "deactivateTitle": "Desactivar cliente",
+    "deactivateMessage": "{{name}} dejará de aparecer para proyectos nuevos. Sus proyectos y facturas no cambian. Puedes reactivarlo cuando quieras.",
+    "reactivateTitle": "Reactivar cliente",
+    "reactivateMessage": "{{name}} volverá a aparecer para proyectos nuevos."
   },
   "projects": {
     "subtitle": "Cartera de proyectos y su avance",
@@ -419,7 +430,16 @@
     "rucOptional": "11 dígitos; opcional para una persona natural",
     "phone": "Teléfono",
     "empty": "Aún no hay proveedores registrados.",
-    "rucEditHint": "corrige solo un error de tipeo; si es otra empresa, registra un proveedor nuevo."
+    "rucEditHint": "corrige solo un error de tipeo; si es otra empresa, registra un proveedor nuevo.",
+    "status": "Estado",
+    "deactivate": "Desactivar",
+    "reactivate": "Reactivar",
+    "deactivateItem": "Desactivar a {{name}}",
+    "reactivateItem": "Reactivar a {{name}}",
+    "deactivateTitle": "Desactivar proveedor",
+    "deactivateMessage": "{{name}} dejará de aparecer para gastos nuevos. Sus gastos no cambian. Puedes reactivarlo cuando quieras.",
+    "reactivateTitle": "Reactivar proveedor",
+    "reactivateMessage": "{{name}} volverá a aparecer para gastos nuevos."
   },
   "paymentMethod": {
     "BANK_ACCOUNT": "Cuenta bancaria",

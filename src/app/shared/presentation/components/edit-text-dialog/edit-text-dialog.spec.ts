@@ -3,8 +3,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideTranslateService } from '@ngx-translate/core';
 import { EditTextData, EditTextDialog } from './edit-text-dialog';
 
-// The first test compiles the dialog with Material; with the full suite running in parallel it can pass 5 s.
-describe('EditTextDialog', { timeout: 20_000 }, () => {
+describe('EditTextDialog', () => {
   let close: ReturnType<typeof vi.fn>;
 
   const open = (data: EditTextData) => {

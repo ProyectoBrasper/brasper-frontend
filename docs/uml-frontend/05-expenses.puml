@@ -54,6 +54,7 @@ package "app" {
         +ruc: string | null
         +type: SupplierType
         +phone: string
+        +active: boolean
       }
       Supplier ..|> app.shared.domain.model.BaseEntity : implements
 
@@ -199,6 +200,7 @@ package "app" {
 
       class SuppliersApiEndpoint {
         +update(supplier: Supplier, id: number): Observable<Supplier>
+        +changeStatus(id: number, active: boolean): Observable<Supplier>
       }
       class ExpensesApiEndpoint {
         +register(command: RegisterExpenseCommand): Observable<Expense>
@@ -213,6 +215,7 @@ package "app" {
         +getSupplierById(id: number): Observable<Supplier>
         +createSupplier(supplier: Supplier): Observable<Supplier>
         +updateSupplier(supplier: Supplier): Observable<Supplier>
+        +setSupplierActive(id: number, active: boolean): Observable<Supplier>
         +getExpenses(): Observable<Expense[]>
         +getExpenseById(id: number): Observable<Expense>
         +registerExpense(command: RegisterExpenseCommand): Observable<Expense>
@@ -262,6 +265,7 @@ package "app" {
         +loadExpense(id: number): void
         +createSupplier(supplier: Supplier): void
         +updateSupplier(supplier: Supplier): void
+        +setSupplierActive(id: number, active: boolean): void
         +registerExpense(command: RegisterExpenseCommand, navigateTo: string[]): void
         +correctExpense(id: number, command: CorrectExpenseCommand, navigateTo: string[]): void
         +annulExpense(id: number): void
@@ -283,6 +287,8 @@ package "app" {
           +paginator: Signal<MatPaginator>
           +sort: Signal<MatSort>
           +onEdit(id: number): void
+          +filter: WritableSignal<ActiveFilter>
+          +onToggleActive(supplier: Supplier): void
           +onAdd(): void
         }
         class SupplierForm <<Component>> {

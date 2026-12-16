@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { activeOnly } from '../../../../shared/presentation/active-filter';
 import { Component, computed, effect, inject, input, OnInit, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -101,8 +102,11 @@ export class ExpenseForm extends BaseForm implements OnInit {
   readonly canChoosePayment = this.expensesStore.canChoosePayment;
   /** An engineer cannot read accounts or partners, so cannot register a new expense (see the store). */
   readonly blocked = computed(() => !this.isEdit() && !this.canChoosePayment());
+  /** A new expense takes only active suppliers; a correction keeps showing the one it has (the supplier does not change). */
   readonly suppliers = computed(() =>
-    [...this.expensesStore.suppliers()].sort((a, b) => a.businessName.localeCompare(b.businessName)),
+    (this.isEdit() ? [...this.expensesStore.suppliers()] : activeOnly(this.expensesStore.suppliers())).sort((a, b) =>
+      a.businessName.localeCompare(b.businessName),
+    ),
   );
   /** Cancelled projects take no new expenses (backend rule); the one already chosen stays listed. */
   readonly projects = computed(() => {

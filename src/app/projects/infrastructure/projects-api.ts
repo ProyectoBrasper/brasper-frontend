@@ -33,6 +33,10 @@ export class ProjectsApi extends BaseApi {
     return this.clientsEndpoint.create(client);
   }
 
+  setClientActive(id: number, active: boolean): Observable<Client> {
+    return this.clientsEndpoint.changeStatus(id, active);
+  }
+
   updateClient(client: Client): Observable<Client> {
     return this.clientsEndpoint.update(client, client.id);
   }

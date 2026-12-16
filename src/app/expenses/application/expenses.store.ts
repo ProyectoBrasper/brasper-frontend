@@ -55,7 +55,14 @@ export class ExpensesStore {
     });
   }
 
-  /** Updates the name and phone of a supplier (RUC and type do not change). */
+  /** Deactivates or reactivates a supplier and replaces it in the list. Expenses it already has do not change. */
+  setSupplierActive(id: number, active: boolean): void {
+    this.run(this.expensesApi.setSupplierActive(id, active), 'Failed to change the supplier status', (changed) =>
+      this.suppliersSignal.update((suppliers) => suppliers.map((s) => (s.id === changed.id ? changed : s))),
+    );
+  }
+
+  /** Updates a supplier: name, phone, RUC and type (a company still needs a RUC). */
   updateSupplier(supplier: Supplier, navigateTo: string[]): void {
     this.run(this.expensesApi.updateSupplier(supplier), 'Failed to update supplier', (updated) => {
       this.suppliersSignal.update((suppliers) => suppliers.map((s) => (s.id === updated.id ? updated : s)));

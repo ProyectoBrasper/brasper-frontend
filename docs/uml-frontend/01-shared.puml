@@ -94,6 +94,13 @@ package "app" {
     }
 
     package "presentation" {
+      class ActiveFilterFunctions <<functions>> {
+        +applyActiveFilter(items: T[], filter: ActiveFilter): T[]
+        +activeOnly(items: T[]): T[]
+      }
+      note right of ActiveFilterFunctions : ActiveFilter = ACTIVE | ALL.
+Lists show the active ones by default;
+new-record pickers offer only active ones.
       abstract class BaseForm {
         #isInvalidControl(form: FormGroup, controlName: string): boolean
         #errorMessageForControl(form: FormGroup, controlName: string): string

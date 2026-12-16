@@ -7,8 +7,7 @@ import { Supplier } from '../../../domain/model/supplier.entity';
 import { SupplierType } from '../../../domain/model/supplier-type';
 import { SupplierForm } from './supplier-form';
 
-// The first test compiles the form with Material; with the full suite running in parallel it can pass 5 s.
-describe('SupplierForm when correcting a supplier', { timeout: 20_000 }, () => {
+describe('SupplierForm when correcting a supplier', () => {
   let store: Record<string, unknown>;
 
   const create = (supplier: Supplier) => {

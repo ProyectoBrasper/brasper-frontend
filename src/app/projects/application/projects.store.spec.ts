@@ -37,6 +37,7 @@ describe('ProjectsStore (clients)', () => {
       getClients: vi.fn().mockReturnValue(of([client(1, 'Pampa Dorada')])),
       createClient: vi.fn(),
       updateClient: vi.fn(),
+      setClientActive: vi.fn(),
     };
     router = { navigate: vi.fn().mockResolvedValue(true) };
   });
@@ -159,5 +160,15 @@ describe('ProjectsStore (clients)', () => {
   it('lets management only read', () => {
     role = Role.ROLE_MANAGEMENT;
     expect(createStore().canWrite()).toBe(false);
+  });
+
+  it('replaces the client with its new status', () => {
+    const inactive = new Client({ id: 1, businessName: 'Pampa Dorada', ruc: '20601234561', contactName: '', phone: '', email: '', active: false });
+    api['setClientActive'].mockReturnValue(of(inactive));
+    const store = createStore();
+    store.loadClients();
+    store.setClientActive(1, false);
+    expect(api['setClientActive']).toHaveBeenCalledWith(1, false);
+    expect(store.getClientById(1)?.active).toBe(false);
   });
 });

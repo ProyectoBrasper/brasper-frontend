@@ -16,6 +16,7 @@ export class SupplierAssembler implements BaseAssembler<Supplier, SupplierResour
       ruc: resource.ruc ?? '',
       type: resource.type as SupplierType,
       phone: resource.phone ?? '',
+      active: resource.active ?? true,
     });
   }
 

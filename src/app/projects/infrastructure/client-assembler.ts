@@ -18,6 +18,7 @@ export class ClientAssembler implements BaseAssembler<Client, ClientResource, Cl
       contactName: resource.contactName ?? '',
       phone: resource.phone ?? '',
       email: resource.email ?? '',
+      active: resource.active ?? true,
     });
   }
 

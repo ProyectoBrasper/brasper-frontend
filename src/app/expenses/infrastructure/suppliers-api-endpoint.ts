@@ -39,4 +39,12 @@ export class SuppliersApiEndpoint extends BaseApiEndpoint<
       catchError(this.handleError('Failed to update supplier')),
     );
   }
+
+  /** `POST /{id}/deactivate` or `/reactivate`; already in that state is a 409. It answers with the supplier. */
+  changeStatus(id: number, active: boolean): Observable<Supplier> {
+    return this.http.post<SupplierResource>(`${this.endpointUrl}/${id}/${active ? 'reactivate' : 'deactivate'}`, {}).pipe(
+      map((resource) => this.assembler.toEntityFromResource(resource)),
+      catchError(this.handleError('Failed to change the supplier status')),
+    );
+  }
 }

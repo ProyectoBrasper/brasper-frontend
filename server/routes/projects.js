@@ -1,5 +1,6 @@
 // Projects fake routes: /clients and /projects (write: ADMIN, ACCOUNTING, ENGINEER).
-// Reads (GET /clients, GET /projects?status=&clientId=) use the generic json-server routes.
+// GET /clients is explicit (?active=true|false, records without `active` count as active); GET /projects?status=&clientId=
+// uses the generic json-server route.
 const WRITERS = ['ROLE_ADMIN', 'ROLE_ACCOUNTING', 'ROLE_ENGINEER'];
 
 const text = (value, max) => (typeof value === 'string' && value.trim() ? value.trim().slice(0, max) : null);
@@ -15,6 +16,28 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     if (!isEmail(text(body.email, 150))) return 'El correo no es válido.';
     return null;
   };
+
+  const withActive = (client) => ({ ...client, active: client.active ?? true });
+
+  server.get('/api/v1/clients', requireRoles(), (req, res) => {
+    const wanted = req.query.active;
+    const all = clients().value().map(withActive);
+    res.json(wanted === undefined ? all : all.filter((client) => client.active === (wanted === 'true')));
+  });
+
+  // Deactivate / reactivate (backend clientsController): the client (404), then a 409 if it already is in that state.
+  // Stored records without `active` (older seeds) count as active.
+  for (const [action, active] of [['deactivate', false], ['reactivate', true]]) {
+    server.post(`/api/v1/clients/:id/${action}`, canWrite, (req, res) => {
+      const record = clients().find({ id: Number(req.params.id) }).value();
+      if (!record) return problem(res, 404, 'Not Found', 'Cliente no encontrado.');
+      if ((record.active ?? true) === active) {
+        return problem(res, 409, 'Conflict', active ? 'El cliente ya está activo.' : 'El cliente ya está desactivado.');
+      }
+      clients().find({ id: record.id }).assign({ active }).write();
+      res.json({ ...clients().find({ id: record.id }).value(), active });
+    });
+  }
 
   server.post('/api/v1/clients', canWrite, (req, res) => {
     const body = req.body ?? {};
@@ -109,8 +132,10 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(body.quotedOn ?? '')) {
       return problem(res, 400, 'Bad Request', 'La fecha de cotización no es válida.');
     }
-    if (!clients().find({ id: Number(body.clientId) }).value()) {
-      return problem(res, 404, 'Not Found', 'Cliente no encontrado.');
+    const client = clients().find({ id: Number(body.clientId) }).value();
+    if (!client) return problem(res, 404, 'Not Found', 'Cliente no encontrado.');
+    if (client.active === false) {
+      return problem(res, 409, 'Conflict', 'El cliente está desactivado: reactívalo antes de crearle un proyecto.');
     }
     if (projects().find({ code }).value()) return problem(res, 409, 'Conflict', 'Ya existe un proyecto con ese código.');
     const project = {
