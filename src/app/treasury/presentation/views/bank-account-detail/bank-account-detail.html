@@ -10,6 +10,10 @@
 >
   <app-period-selector [(period)]="period" />
   @if (canWrite() && current) {
+    <a mat-stroked-button [routerLink]="['/treasury/bank-accounts', current.id, 'edit']">
+      <mat-icon>edit</mat-icon>
+      {{ 'common.edit' | translate }}
+    </a>
     <button mat-stroked-button type="button" (click)="onAdjust(current)">
       <mat-icon>tune</mat-icon>
       {{ 'bankAccounts.adjustment' | translate }}

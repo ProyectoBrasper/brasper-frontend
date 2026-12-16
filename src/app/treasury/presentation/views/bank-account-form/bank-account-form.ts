@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, computed, effect, inject, input, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -8,12 +8,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { toIsoDate } from '../../../../shared/domain/model/iso-date';
+import { fromIsoDate, toIsoDate } from '../../../../shared/domain/model/iso-date';
 import { maxTwoDecimals } from '../../../../shared/presentation/amount-validators';
 import { BaseForm } from '../../../../shared/presentation/base-form';
 import { PageHeader } from '../../../../shared/presentation/components/page-header/page-header';
 import { TreasuryStore } from '../../../application/treasury.store';
-import { Bank, BANK_ACCOUNT_TYPES, BankAccountType, BANKS } from '../../../domain/model/bank-account.entity';
+import { Bank, BANK_ACCOUNT_TYPES, BankAccount, BankAccountType, BANKS } from '../../../domain/model/bank-account.entity';
 
 /**
  * Backend rule (`@PositiveOrZero @Digits(integer = 12, fraction = 2)`): an opening balance can be zero, never
@@ -27,9 +27,10 @@ export const OPENING_BALANCE_VALIDATORS = [
 ];
 
 /**
- * Opens a bank account or petty cash (`/treasury/bank-accounts/new`, admin and accounting). The currency is
- * PEN (the backend rejects anything else for now) and the opening date is required by the backend. The
- * current balance is never typed: it comes from the movements.
+ * Opens a bank account or petty cash (`/treasury/bank-accounts/new`) or corrects one (`/treasury/bank-accounts/:id/edit`),
+ * admin and accounting. The currency is PEN (the backend rejects anything else for now) and never changes; the
+ * opening date is required. The current balance is never typed: it comes from the movements. When correcting, an
+ * account with movements only takes a new bank and number: the backend answers 409 otherwise, and the form shows it.
  */
 @Component({
   selector: 'app-bank-account-form',
@@ -60,6 +61,10 @@ export class BankAccountForm extends BaseForm implements OnInit {
   private readonly treasuryStore = inject(TreasuryStore);
   private readonly router = inject(Router);
 
+  /** Route parameter of the edit route (`withComponentInputBinding`); absent when opening an account. */
+  readonly id = input<string>();
+  readonly editing = computed(() => this.id() !== undefined);
+
   readonly banks = BANKS;
   readonly types = BANK_ACCOUNT_TYPES;
   readonly loading = this.treasuryStore.loading;
@@ -74,8 +79,26 @@ export class BankAccountForm extends BaseForm implements OnInit {
     openedOn: this.formBuilder.control<Date | null>(new Date(), Validators.required),
   });
 
+  /** Fills the form once with the account being corrected, as soon as the store has it. */
+  private prefilled = false;
+
+  constructor() {
+    super();
+    effect(() => {
+      const account = this.editing() ? this.treasuryStore.getBankAccountById(Number(this.id())) : undefined;
+      if (account && !this.prefilled) {
+        this.prefilled = true;
+        this.prefill(account);
+      }
+    });
+  }
+
   ngOnInit(): void {
     this.treasuryStore.clearError();
+    if (this.editing()) {
+      // Opened directly by URL, or the balances changed: read the account again.
+      this.treasuryStore.loadBankAccount(Number(this.id()));
+    }
   }
 
   onSubmit(): void {
@@ -84,13 +107,29 @@ export class BankAccountForm extends BaseForm implements OnInit {
       return;
     }
     const value = this.accountForm.getRawValue();
+    const openingBalance = Math.round(Number(value.openingBalance) * 100) / 100;
+    if (this.editing()) {
+      const id = Number(this.id());
+      this.treasuryStore.updateBankAccount(
+        id,
+        {
+          bank: value.bank,
+          accountNumber: value.accountNumber,
+          type: value.type,
+          openingBalance,
+          openedOn: toIsoDate(value.openedOn!),
+        },
+        ['/treasury/bank-accounts', String(id)],
+      );
+      return;
+    }
     this.treasuryStore.openBankAccount(
       {
         bank: value.bank,
         accountNumber: value.accountNumber,
         type: value.type,
         currency: value.currency,
-        openingBalance: Math.round(Number(value.openingBalance) * 100) / 100,
+        openingBalance,
         openedOn: toIsoDate(value.openedOn!),
       },
       ['/treasury/bank-accounts'],
@@ -98,6 +137,18 @@ export class BankAccountForm extends BaseForm implements OnInit {
   }
 
   onCancel(): void {
-    void this.router.navigate(['/treasury/bank-accounts']);
+    void this.router.navigate(
+      this.editing() ? ['/treasury/bank-accounts', this.id()!] : ['/treasury/bank-accounts'],
+    );
+  }
+
+  private prefill(account: BankAccount): void {
+    this.accountForm.patchValue({
+      bank: account.bank as Bank,
+      type: account.type,
+      accountNumber: account.accountNumber,
+      openingBalance: account.openingBalance,
+      openedOn: fromIsoDate(account.openedOn),
+    });
   }
 }

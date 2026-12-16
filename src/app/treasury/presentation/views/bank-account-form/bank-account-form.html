@@ -1,10 +1,11 @@
+@let title = (editing() ? 'bankAccounts.edit' : 'bankAccounts.open') | translate;
 <app-page-header
-  [title]="'bankAccounts.open' | translate"
-  [subtitle]="'bankAccounts.formSubtitle' | translate"
+  [title]="title"
+  [subtitle]="(editing() ? 'bankAccounts.editSubtitle' : 'bankAccounts.formSubtitle') | translate"
   [breadcrumbs]="[
     { label: 'common.home' | translate, link: '/' },
     { label: 'nav.bankAccounts' | translate, link: '/treasury/bank-accounts' },
-    { label: 'bankAccounts.open' | translate }
+    { label: title }
   ]"
 />
 
@@ -74,11 +75,13 @@
 
   <p class="info">
     <mat-icon>info</mat-icon>
-    {{ 'bankAccounts.balanceFormNote' | translate }}
+    {{ (editing() ? 'bankAccounts.editNote' : 'bankAccounts.balanceFormNote') | translate }}
   </p>
 
   <div class="form-actions">
     <button mat-button type="button" (click)="onCancel()">{{ 'common.cancel' | translate }}</button>
-    <button mat-flat-button type="submit" [disabled]="loading()">{{ 'bankAccounts.open' | translate }}</button>
+    <button mat-flat-button type="submit" [disabled]="loading()">
+      {{ (editing() ? 'common.saveChanges' : 'bankAccounts.open') | translate }}
+    </button>
   </div>
 </form>

@@ -548,7 +548,10 @@
     "inflow": "Inflow",
     "outflow": "Outflow",
     "periodTotals": "Period totals",
-    "noMovements": "No movements in this period."
+    "noMovements": "No movements in this period.",
+    "edit": "Edit account",
+    "editSubtitle": "Correct the details the account was opened with",
+    "editNote": "Once the account has movements, only the bank and the number can change."
   },
   "movementDirection": {
     "INFLOW": "Inflow",
@@ -725,7 +728,9 @@
     "expenseNote": "If the partner paid an expense with their own money, register it in Expenses with the \"Partner contribution\" payment method.",
     "fullName": "Full name",
     "fullNameHint": "It must be unique.",
-    "roleOptional": "Role (optional)"
+    "roleOptional": "Role (optional)",
+    "edit": "Edit partner",
+    "editFor": "Edit {{name}}"
   },
   "ledgerAccountType": {
     "ASSET": "Asset",

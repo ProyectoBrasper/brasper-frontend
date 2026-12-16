@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Period } from '../../../../shared/domain/model/period';
 import { PageHeader } from '../../../../shared/presentation/components/page-header/page-header';
@@ -22,7 +23,8 @@ const today = new Date();
 
 /**
  * One account (`/treasury/bank-accounts/:id`): balances and the movements of the chosen month with their
- * totals. Admin and accounting register adjustments (the only way to correct a balance) and transfers.
+ * totals. Admin and accounting correct the account data, register adjustments (the only way to correct a balance) and
+ * transfers.
  */
 @Component({
   selector: 'app-bank-account-detail',
@@ -37,6 +39,7 @@ const today = new Date();
     MoneyPipe,
     PageHeader,
     PeriodSelector,
+    RouterLink,
   ],
   templateUrl: './bank-account-detail.html',
   styleUrl: './bank-account-detail.css',

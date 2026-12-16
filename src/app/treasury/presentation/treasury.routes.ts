@@ -25,6 +25,7 @@ export const treasuryRoutes: Routes = [
   { path: 'bank-accounts/new', loadComponent: bankAccountForm, title: 'Brasper', ...canWrite },
   // After `new`, so it is not taken as an id.
   { path: 'bank-accounts/:id', loadComponent: bankAccountDetail, title: 'Brasper' },
+  { path: 'bank-accounts/:id/edit', loadComponent: bankAccountForm, title: 'Brasper', ...canWrite },
   { path: 'payables', loadComponent: payableList, title: 'Brasper' },
   { path: 'payables/new', loadComponent: payableForm, title: 'Brasper', ...canWrite },
   { path: 'loans', loadComponent: loanList, title: 'Brasper' },

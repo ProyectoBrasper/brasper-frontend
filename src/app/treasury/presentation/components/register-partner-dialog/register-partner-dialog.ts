@@ -1,22 +1,30 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BaseForm } from '../../../../shared/presentation/base-form';
 import { RegisterPartnerCommand } from '../../../domain/model/partner.commands';
+import { Partner } from '../../../domain/model/partner.entity';
+
+/** With a partner the dialog corrects it (backend `PUT /partners/{id}`); without one it registers a new one. */
+export interface PartnerDialogData {
+  partner?: Partner;
+}
 
 /**
- * Registers a partner (backend `RegisterPartnerResource`): the name is required and unique (the backend answers 409),
- * the role is optional. A dialog, not a page: the app routes have no partner form and it is only two fields.
+ * Registers or corrects a partner (backend `RegisterPartnerResource` / `UpdatePartnerResource`): the name is required and
+ * unique (the backend answers 409), the role is optional. A dialog, not a page: the app routes have no partner form and
+ * it is only two fields. It closes with the command; the caller decides whether to register or correct.
  */
 @Component({
   selector: 'app-register-partner-dialog',
   imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule, TranslatePipe],
   template: `
-    <h2 mat-dialog-title>{{ 'partners.new' | translate }}</h2>
+    @let label = (editing ? 'partners.edit' : 'partners.new') | translate;
+    <h2 mat-dialog-title>{{ label }}</h2>
     <form [formGroup]="partnerForm" (ngSubmit)="onSave()" novalidate>
       <mat-dialog-content>
         <mat-form-field appearance="outline">
@@ -37,7 +45,7 @@ import { RegisterPartnerCommand } from '../../../domain/model/partner.commands';
       </mat-dialog-content>
       <mat-dialog-actions align="end">
         <button mat-button type="button" (click)="onCancel()">{{ 'common.cancel' | translate }}</button>
-        <button mat-flat-button type="submit">{{ 'partners.new' | translate }}</button>
+        <button mat-flat-button type="submit">{{ editing ? ('common.saveChanges' | translate) : label }}</button>
       </mat-dialog-actions>
     </form>
   `,
@@ -49,10 +57,16 @@ import { RegisterPartnerCommand } from '../../../domain/model/partner.commands';
 export class RegisterPartnerDialog extends BaseForm {
   private readonly formBuilder = inject(FormBuilder);
   private readonly dialogRef = inject<MatDialogRef<RegisterPartnerDialog, RegisterPartnerCommand>>(MatDialogRef);
+  private readonly data = inject<PartnerDialogData | null>(MAT_DIALOG_DATA, { optional: true });
+
+  readonly editing = !!this.data?.partner;
 
   readonly partnerForm = this.formBuilder.group({
-    fullName: this.formBuilder.nonNullable.control('', [Validators.required, Validators.maxLength(200)]),
-    role: this.formBuilder.nonNullable.control('', Validators.maxLength(100)),
+    fullName: this.formBuilder.nonNullable.control(this.data?.partner?.fullName ?? '', [
+      Validators.required,
+      Validators.maxLength(200),
+    ]),
+    role: this.formBuilder.nonNullable.control(this.data?.partner?.role ?? '', Validators.maxLength(100)),
   });
 
   onSave(): void {

@@ -10,8 +10,8 @@ const PAYABLE_TYPES = ['SUPPLIER', 'TECHNICIAN', 'ACCOUNTING', 'SELF_DETRACTION'
 const LOAN_TYPES = ['RECEIVED', 'GRANTED'];
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Stored record → BankAccountResource (the backend does not return `openedOn`). */
-const accountResource = ({ openedOn, ...account }) => account;
+/** Stored record → BankAccountResource (`openedOn` included, like the backend since the edit endpoint). */
+const accountResource = (account) => ({ ...account, openedOn: account.openedOn ?? null });
 
 module.exports = (server, { db, problem, requireRoles, nextId }) => {
   const accounts = () => db.get('bank-accounts');
@@ -60,6 +60,45 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     };
     accounts().push(account).write();
     res.status(201).json(accountResource(account));
+  });
+
+  // Correct an account (backend BankAccountsController.update): @Valid fields (400), the account (404), a number taken
+  // by another account (409), then type, opening balance or date changed on an account with movements (409). The
+  // currency never changes. The current balance moves by the change in the opening balance.
+  server.put('/api/v1/bank-accounts/:id', requireRoles(...WRITERS), (req, res) => {
+    const body = req.body ?? {};
+    const accountNumber = typeof body.accountNumber === 'string' ? body.accountNumber.trim() : '';
+    const balance = body.openingBalance;
+    if (!BANKS.includes(body.bank)) return problem(res, 400, 'Bad Request', 'Banco no válido.');
+    if (!accountNumber || accountNumber.length > 50) {
+      return problem(res, 400, 'Bad Request', 'El número de cuenta debe tener de 1 a 50 caracteres.');
+    }
+    if (!ACCOUNT_TYPES.includes(body.type)) return problem(res, 400, 'Bad Request', 'Tipo de cuenta no válido.');
+    if (typeof balance !== 'number' || balance < 0 || balance >= 1e12 || Math.abs(balance * 100 - Math.round(balance * 100)) > 1e-6) {
+      return problem(res, 400, 'Bad Request', 'El saldo inicial no puede ser negativo y admite hasta 2 decimales.');
+    }
+    if (!ISO_DATE.test(body.openedOn ?? '')) return problem(res, 400, 'Bad Request', 'La fecha de apertura no es válida.');
+    const account = accounts().find({ id: Number(req.params.id) }).value();
+    if (!account) return problem(res, 404, 'Not Found', 'Cuenta bancaria no encontrada.');
+    const taken = accounts().find((other) => other.accountNumber === accountNumber && other.id !== account.id).value();
+    if (taken) return problem(res, 409, 'Conflict', 'Ya existe una cuenta bancaria con ese número.');
+    const openingCents = Math.round(balance * 100);
+    const changesOpening =
+      body.type !== account.type || openingCents !== Math.round(account.openingBalance * 100) || body.openedOn !== account.openedOn;
+    if (changesOpening && db.get('cash-movements').some({ bankAccountId: account.id }).value()) {
+      return problem(
+        res,
+        409,
+        'Conflict',
+        'La cuenta ya tiene movimientos: su tipo, saldo inicial y fecha de apertura ya no se pueden cambiar.',
+      );
+    }
+    const currentCents = Math.round(account.currentBalance * 100) + openingCents - Math.round(account.openingBalance * 100);
+    accounts()
+      .find({ id: account.id })
+      .assign({ bank: body.bank, accountNumber, type: body.type, openingBalance: balance, openedOn: body.openedOn, currentBalance: currentCents / 100 })
+      .write();
+    res.json(accountResource(accounts().find({ id: account.id }).value()));
   });
   // ---------- Movements, adjustments and transfers ----------
   const movements = () => db.get('cash-movements');
@@ -436,6 +475,25 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     const partner = { id: nextId('partners'), fullName, role, contributions: [] };
     partners().push(partner).write();
     res.status(201).json(partnerResource(partner));
+  });
+
+  // Correct a partner (backend PartnersController.update): @Valid (400), the partner (404), then a name already used by
+  // another partner (409). Its contributions stay as they are.
+  server.put('/api/v1/partners/:id', requireRoles(...WRITERS), (req, res) => {
+    const body = req.body ?? {};
+    const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
+    const role = optionalText(body.role);
+    if (!fullName || fullName.length > 200) {
+      return problem(res, 400, 'Bad Request', 'El nombre es obligatorio (hasta 200 caracteres).');
+    }
+    if ((role ?? '').length > 100) return problem(res, 400, 'Bad Request', 'El cargo admite hasta 100 caracteres.');
+    const partner = findPartner(req.params.id);
+    if (!partner) return problem(res, 404, 'Not Found', PARTNER_NOT_FOUND);
+    if (partners().find((other) => other.fullName === fullName && other.id !== partner.id).value()) {
+      return problem(res, 409, 'Conflict', 'Ya existe un socio con ese nombre.');
+    }
+    partners().find({ id: partner.id }).assign({ fullName, role }).write();
+    res.json(partnerResource(findPartner(partner.id)));
   });
 
   // Contribution: @Valid fields (400), the partner (404), only PEN (422), then the account when given (404). With an

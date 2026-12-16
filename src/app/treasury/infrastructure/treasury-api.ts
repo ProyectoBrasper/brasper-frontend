@@ -6,9 +6,14 @@ import { BankAccount } from '../domain/model/bank-account.entity';
 import { RegisterAdjustmentCommand, TransferFundsCommand } from '../domain/model/cash-movement.commands';
 import { CashMovement } from '../domain/model/cash-movement.entity';
 import { OpenBankAccountCommand } from '../domain/model/open-bank-account.command';
+import { UpdateBankAccountCommand } from '../domain/model/update-bank-account.command';
 import { PayInstallmentCommand, RegisterLoanCommand, ScheduleInstallmentCommand } from '../domain/model/loan.commands';
 import { Loan } from '../domain/model/loan.entity';
-import { RegisterContributionCommand, RegisterPartnerCommand } from '../domain/model/partner.commands';
+import {
+  RegisterContributionCommand,
+  RegisterPartnerCommand,
+  UpdatePartnerCommand,
+} from '../domain/model/partner.commands';
 import { Partner } from '../domain/model/partner.entity';
 import { BankAccountsApiEndpoint } from './bank-accounts-api-endpoint';
 import { LoansApiEndpoint } from './loans-api-endpoint';
@@ -36,6 +41,10 @@ export class TreasuryApi extends BaseApi {
 
   openBankAccount(command: OpenBankAccountCommand): Observable<BankAccount> {
     return this.bankAccountsEndpoint.open(command);
+  }
+
+  updateBankAccount(id: number, command: UpdateBankAccountCommand): Observable<BankAccount> {
+    return this.bankAccountsEndpoint.correct(id, command);
   }
 
   getBankAccountById(id: number): Observable<BankAccount> {
@@ -96,6 +105,10 @@ export class TreasuryApi extends BaseApi {
 
   registerPartner(command: RegisterPartnerCommand): Observable<Partner> {
     return this.partnersEndpoint.register(command);
+  }
+
+  updatePartner(id: number, command: UpdatePartnerCommand): Observable<Partner> {
+    return this.partnersEndpoint.correct(id, command);
   }
 
   registerContribution(partnerId: number, command: RegisterContributionCommand): Observable<Partner> {

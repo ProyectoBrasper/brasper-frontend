@@ -38,6 +38,7 @@ package "app" {
         - #type: AccountType
         - #currency: string
         - #openingBalance: number
+        - #openedOn: string | null
         - #currentBalance: number
         +id: number
         +bank: Bank
@@ -45,6 +46,7 @@ package "app" {
         +type: AccountType
         +currency: string
         +openingBalance: number
+        +openedOn: string | null
         +currentBalance: number
       }
       BankAccount ..|> app.shared.domain.model.BaseEntity : implements
@@ -299,6 +301,17 @@ package "app" {
         +fullName: string
         +role: string | null
       }
+      note right of RegisterPartnerCommand
+        UpdatePartnerCommand = RegisterPartnerCommand
+        (PUT /partners/{id}, same fields and rules)
+      end note
+      class UpdateBankAccountCommand <<Command>> {
+        +bank: Bank
+        +accountNumber: string
+        +type: AccountType
+        +openingBalance: number
+        +openedOn: string
+      }
       class RegisterContributionCommand <<Command>> {
         +contributedOn: string
         +amount: number
@@ -335,6 +348,7 @@ package "app" {
         +type: string
         +currency: string
         +openingBalance: number
+        +openedOn: string | null
         +currentBalance: number
       }
       class CashMovementResource <<Resource>> {
@@ -446,8 +460,16 @@ package "app" {
         +openingBalance: number
         +openedOn: string
       }
+      class UpdateBankAccountRequest <<Request>> {
+        +bank: string
+        +accountNumber: string
+        +type: string
+        +openingBalance: number
+        +openedOn: string
+      }
       class BankAccountsApiEndpoint {
         +open(command: OpenBankAccountCommand): Observable<BankAccount>
+        +correct(id: number, command: UpdateBankAccountCommand): Observable<BankAccount>
         +getMovements(id: number, year: number, month: number): Observable<CashMovement[]>
         +adjust(id: number, command: RegisterAdjustmentCommand): Observable<BankAccount>
         +transfer(command: TransferFundsCommand): Observable<BankAccount>
@@ -478,6 +500,7 @@ package "app" {
       end note
       class PartnersApiEndpoint {
         +register(command: RegisterPartnerCommand): Observable<Partner>
+        +correct(id: number, command: UpdatePartnerCommand): Observable<Partner>
         +registerContribution(partnerId: number, command: RegisterContributionCommand): Observable<Partner>
       }
       note right of PartnersApiEndpoint
@@ -492,6 +515,7 @@ package "app" {
         -partnersEndpoint: PartnersApiEndpoint
         +getBankAccounts(): Observable<BankAccount[]>
         +openBankAccount(command: OpenBankAccountCommand): Observable<BankAccount>
+        +updateBankAccount(id: number, command: UpdateBankAccountCommand): Observable<BankAccount>
         +getBankAccountById(id: number): Observable<BankAccount>
         +getMovements(bankAccountId: number, year: number, month: number): Observable<CashMovement[]>
         +registerAdjustment(bankAccountId: number, command: RegisterAdjustmentCommand): Observable<BankAccount>
@@ -507,6 +531,7 @@ package "app" {
         +payInstallment(loanId: number, installmentId: number, command: PayInstallmentCommand): Observable<Loan>
         +getPartners(): Observable<Partner[]>
         +registerPartner(command: RegisterPartnerCommand): Observable<Partner>
+        +updatePartner(id: number, command: UpdatePartnerCommand): Observable<Partner>
         +registerContribution(partnerId: number, command: RegisterContributionCommand): Observable<Partner>
       }
 
@@ -542,6 +567,7 @@ package "app" {
       PartnersApiEndpoint ..> RegisterPartnerCommand : sends
       PartnersApiEndpoint ..> RegisterContributionCommand : sends
       BankAccountsApiEndpoint ..> TransferFundsCommand : sends
+      BankAccountsApiEndpoint ..> UpdateBankAccountCommand : sends
       BankAccountsApiEndpoint ..> RegisterAdjustmentCommand : sends
     }
 
@@ -568,6 +594,7 @@ package "app" {
         +error: Signal<string | null>
         +loadBankAccounts(): void
         +openBankAccount(command: OpenBankAccountCommand, navigateTo: string[]): void
+        +updateBankAccount(id: number, command: UpdateBankAccountCommand, navigateTo: string[]): void
         +loadBankAccount(id: number): void
         +loadMovements(bankAccountId: number, period: Period): void
         +registerAdjustment(bankAccountId: number, command: RegisterAdjustmentCommand): void
@@ -586,6 +613,7 @@ package "app" {
         +getLoanById(id: number): Loan | undefined
         +loadPartners(): void
         +registerPartner(command: RegisterPartnerCommand): void
+        +updatePartner(id: number, command: UpdatePartnerCommand): void
         +registerContribution(partnerId: number, command: RegisterContributionCommand): void
         +getBankAccountById(id: number): BankAccount | undefined
       }
@@ -667,6 +695,8 @@ package "app" {
         class RegisterPartnerDialog <<Component>> {
           -formBuilder: FormBuilder
           -dialogRef: MatDialogRef<RegisterPartnerDialog>
+          -data: PartnerDialogData | null
+          +editing: boolean
           +partnerForm: FormGroup
           +onSave(): void
           +onCancel(): void
@@ -689,6 +719,8 @@ package "app" {
           -formBuilder: FormBuilder
           -treasuryStore: TreasuryStore
           -router: Router
+          +id: InputSignal<string | undefined>
+          +editing: Signal<boolean>
           +accountForm: FormGroup
           +banks: Bank[]
           +types: AccountType[]
@@ -787,6 +819,7 @@ package "app" {
           +periodTotal: Signal<number>
           +destination(contribution: PartnerContribution): string
           +onRegisterPartner(): void
+          +onEditPartner(partner: Partner): void
           +onRegisterContribution(partner: Partner): void
         }
       }
