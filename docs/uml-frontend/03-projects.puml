@@ -44,6 +44,7 @@ package "app" {
         +contactName: string
         +phone: string
         +email: string
+        +active: boolean
       }
       Client ..|> app.shared.domain.model.BaseEntity : implements
 
@@ -137,6 +138,7 @@ package "app" {
         +contactName: string
         +phone: string
         +email: string
+        +active: boolean
       }
       class ProjectResource <<Resource>> {
         +id: number
@@ -199,6 +201,7 @@ package "app" {
       }
 
       class ClientsApiEndpoint {
+        +changeStatus(id: number, active: boolean): Observable<Client>
       }
       class ProjectsApiEndpoint {
         +start(id: number): Observable<Project>
@@ -223,6 +226,7 @@ package "app" {
         +getClientById(id: number): Observable<Client>
         +createClient(client: Client): Observable<Client>
         +updateClient(client: Client): Observable<Client>
+        +setClientActive(id: number, active: boolean): Observable<Client>
         +getProjects(): Observable<Project[]>
         +getProjectById(id: number): Observable<Project>
         +createProject(project: Project): Observable<Project>
@@ -279,6 +283,7 @@ package "app" {
         +loadProjects(): void
         +createClient(client: Client, navigateTo: string[]): void
         +updateClient(client: Client, navigateTo: string[]): void
+        +setClientActive(id: number, active: boolean): void
         +clearError(): void
         +createProject(project: Project, navigateTo: string[]): void
         +updateProject(project: Project, navigateTo: string[]): void
@@ -338,6 +343,8 @@ package "app" {
           +paginator: Signal<MatPaginator>
           +sort: Signal<MatSort>
           +onEdit(id: number): void
+          +filter: WritableSignal<ActiveFilter>
+          +onToggleActive(client: Client): void
           +onAdd(): void
         }
         class ClientForm <<Component>> {

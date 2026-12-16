@@ -64,6 +64,13 @@ export class ProjectsStore {
     });
   }
 
+  /** Deactivates or reactivates a client and replaces it in the list. Projects it already has do not change. */
+  setClientActive(id: number, active: boolean): void {
+    this.run(this.projectsApi.setClientActive(id, active), 'Failed to change the client status', (changed) =>
+      this.clientsSignal.update((clients) => clients.map((c) => (c.id === changed.id ? changed : c))),
+    );
+  }
+
   getClientById(id: number): Client | undefined {
     return this.clientsSignal().find((client) => client.id === id);
   }

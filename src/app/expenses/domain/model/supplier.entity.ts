@@ -8,13 +8,23 @@ export class Supplier implements BaseEntity {
   #ruc: string;
   #type: SupplierType;
   #phone: string;
+  #active: boolean;
 
-  constructor(supplier: { id: number; businessName: string; ruc: string; type: SupplierType; phone: string }) {
+  constructor(supplier: {
+    id: number;
+    businessName: string;
+    ruc: string;
+    type: SupplierType;
+    phone: string;
+    /** Optional so fixtures that do not care can leave it out; absent means active. */
+    active?: boolean;
+  }) {
     this.#id = supplier.id;
     this.#businessName = supplier.businessName;
     this.#ruc = supplier.ruc;
     this.#type = supplier.type;
     this.#phone = supplier.phone;
+    this.#active = supplier.active ?? true;
   }
 
   get id(): number {
@@ -39,5 +49,10 @@ export class Supplier implements BaseEntity {
 
   get phone(): string {
     return this.#phone;
+  }
+
+  /** False once deactivated: it keeps its history but takes no new work. */
+  get active(): boolean {
+    return this.#active;
   }
 }

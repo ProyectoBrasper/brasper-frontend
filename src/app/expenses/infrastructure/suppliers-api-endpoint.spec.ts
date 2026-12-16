@@ -60,4 +60,16 @@ describe('SuppliersApiEndpoint', () => {
     expect(request.request.body).toEqual({ businessName: 'Juan Quispe', phone: '999', ruc: null, type: 'NATURAL_PERSON' });
     request.flush({ id: 3, businessName: 'Juan Quispe', ruc: null, type: 'NATURAL_PERSON', phone: '999' });
   });
+
+  it('deactivates with POST /{id}/deactivate and reactivates with POST /{id}/reactivate', () => {
+    endpoint.changeStatus(2, false).subscribe((supplier) => expect(supplier.active).toBe(false));
+    const off = http.expectOne((r) => r.url.endsWith('/suppliers/2/deactivate'));
+    expect(off.request.method).toBe('POST');
+    off.flush({ id: 2, businessName: 'Electro Andes S.A.C.', ruc: '20512223332', type: 'COMPANY', phone: null, active: false });
+
+    endpoint.changeStatus(2, true).subscribe((supplier) => expect(supplier.active).toBe(true));
+    http
+      .expectOne((r) => r.url.endsWith('/suppliers/2/reactivate'))
+      .flush({ id: 2, businessName: 'Electro Andes S.A.C.', ruc: '20512223332', type: 'COMPANY', phone: null, active: true });
+  });
 });

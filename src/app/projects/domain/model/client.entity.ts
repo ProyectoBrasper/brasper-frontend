@@ -10,6 +10,7 @@ export class Client implements BaseEntity {
   #contactName: string;
   #phone: string;
   #email: string;
+  #active: boolean;
 
   constructor(client: {
     id: number;
@@ -18,6 +19,8 @@ export class Client implements BaseEntity {
     contactName: string;
     phone: string;
     email: string;
+    /** Optional so fixtures that do not care can leave it out; absent means active. */
+    active?: boolean;
   }) {
     this.#id = client.id;
     this.#businessName = client.businessName;
@@ -25,6 +28,7 @@ export class Client implements BaseEntity {
     this.#contactName = client.contactName;
     this.#phone = client.phone;
     this.#email = client.email;
+    this.#active = client.active ?? true;
   }
 
   get id(): number {
@@ -74,5 +78,10 @@ export class Client implements BaseEntity {
 
   set email(value: string) {
     this.#email = value;
+  }
+
+  /** False once deactivated: it keeps its history but takes no new work. */
+  get active(): boolean {
+    return this.#active;
   }
 }

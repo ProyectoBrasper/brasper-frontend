@@ -6,8 +6,7 @@ import { ProjectsStore } from '../../../application/projects.store';
 import { Client } from '../../../domain/model/client.entity';
 import { ClientForm } from './client-form';
 
-// The first test compiles the form with Material; with the full suite running in parallel it can pass 5 s.
-describe('ClientForm when correcting a client', { timeout: 20_000 }, () => {
+describe('ClientForm when correcting a client', () => {
   it('lets the RUC be corrected and sends it with the rest of the client', () => {
     const client = new Client({ id: 4, businessName: 'Linings SAC', ruc: '20123456789', contactName: '', phone: '', email: '' });
     const store = {

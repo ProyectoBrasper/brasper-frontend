@@ -43,6 +43,10 @@ export class ExpensesApi extends BaseApi {
     return this.suppliersEndpoint.create(supplier);
   }
 
+  setSupplierActive(id: number, active: boolean): Observable<Supplier> {
+    return this.suppliersEndpoint.changeStatus(id, active);
+  }
+
   updateSupplier(supplier: Supplier): Observable<Supplier> {
     return this.suppliersEndpoint.update(supplier, supplier.id);
   }
