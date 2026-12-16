@@ -31,7 +31,7 @@
     <mat-form-field appearance="outline">
       <mat-label>{{ 'clients.ruc' | translate }}</mat-label>
       <input matInput class="mono" formControlName="ruc" inputmode="numeric" maxlength="11" />
-      <mat-hint>{{ (isEdit() ? 'clients.rucLocked' : 'clients.rucHint') | translate }}</mat-hint>
+      <mat-hint>{{ (isEdit() ? 'clients.rucEditHint' : 'clients.rucHint') | translate }}</mat-hint>
       @if (isInvalidControl(clientForm, 'ruc')) {
         <mat-error>{{ errorMessageForControl(clientForm, 'ruc') }}</mat-error>
       }

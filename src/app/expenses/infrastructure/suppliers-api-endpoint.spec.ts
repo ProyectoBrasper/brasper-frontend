@@ -18,7 +18,7 @@ describe('SuppliersApiEndpoint', () => {
 
   afterEach(() => http.verify());
 
-  it('sends only the business name and the phone when updating', () => {
+  it('sends the name, phone, RUC and type when updating', () => {
     const supplier = new Supplier({
       id: 2,
       businessName: 'Electro Andes S.A.C.',
@@ -29,7 +29,7 @@ describe('SuppliersApiEndpoint', () => {
     endpoint.update(supplier, 2).subscribe();
     const request = http.expectOne((r) => r.url.endsWith('/suppliers/2'));
     expect(request.request.method).toBe('PUT');
-    expect(request.request.body).toEqual({ businessName: 'Electro Andes S.A.C.', phone: null });
+    expect(request.request.body).toEqual({ businessName: 'Electro Andes S.A.C.', phone: null, ruc: '20512223332', type: 'COMPANY' });
     request.flush({ id: 2, businessName: 'Electro Andes S.A.C.', ruc: '20512223332', type: 'COMPANY', phone: null });
   });
 
@@ -51,5 +51,13 @@ describe('SuppliersApiEndpoint', () => {
       phone: '976 123 456',
     });
     request.flush({ id: 9, businessName: 'Marco Huamán', ruc: null, type: 'NATURAL_PERSON', phone: '976 123 456' });
+  });
+
+  it('leaves a blank RUC out (null) so the backend keeps the current one', () => {
+    const person = new Supplier({ id: 3, businessName: 'Juan Quispe', ruc: '  ', type: SupplierType.NATURAL_PERSON, phone: '999' });
+    endpoint.update(person, 3).subscribe();
+    const request = http.expectOne((r) => r.url.endsWith('/suppliers/3'));
+    expect(request.request.body).toEqual({ businessName: 'Juan Quispe', phone: '999', ruc: null, type: 'NATURAL_PERSON' });
+    request.flush({ id: 3, businessName: 'Juan Quispe', ruc: null, type: 'NATURAL_PERSON', phone: '999' });
   });
 });

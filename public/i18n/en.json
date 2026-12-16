@@ -167,11 +167,11 @@
     "businessName": "Business name",
     "ruc": "RUC (tax id)",
     "rucHint": "11 digits",
-    "rucLocked": "The RUC cannot be changed",
     "contactName": "Contact name",
     "phone": "Phone",
     "email": "Email",
-    "empty": "There are no clients yet."
+    "empty": "There are no clients yet.",
+    "rucEditHint": "Only to fix a typo; another company is a new client."
   },
   "projects": {
     "subtitle": "Project portfolio and progress",
@@ -417,9 +417,9 @@
     "ruc": "RUC",
     "rucRequired": "11 digits; required for a company",
     "rucOptional": "11 digits; optional for a natural person",
-    "fixedLocked": "Cannot be changed",
     "phone": "Phone",
-    "empty": "No suppliers registered yet."
+    "empty": "No suppliers registered yet.",
+    "rucEditHint": "only to fix a typo; another company is a new supplier."
   },
   "paymentMethod": {
     "BANK_ACCOUNT": "Bank account",

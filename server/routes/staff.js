@@ -61,11 +61,16 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     res.status(201).json(employee);
   });
 
-  // Like the backend's UpdateEmployeeResource: only the position and the salary change.
+  // Like the backend's UpdateEmployeeResource: position and salary, and the name when sent (left out, it stays; blank
+  // is a 400). The DNI and the hiring date never change.
   server.put('/api/v1/employees/:id', requireRoles(...WRITERS), (req, res) => {
     const body = req.body ?? {};
     const position = typeof body.position === 'string' ? body.position.trim() : '';
     if (position.length > 100) return problem(res, 400, 'Bad Request', 'El cargo admite hasta 100 caracteres.');
+    const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : null;
+    if (body.fullName != null && (!fullName || fullName.length > 200)) {
+      return problem(res, 400, 'Bad Request', 'El nombre completo es obligatorio (hasta 200 caracteres).');
+    }
     if (!validAmount(body.monthlySalary)) {
       return problem(res, 400, 'Bad Request', 'El sueldo debe ser mayor a 0, con hasta 2 decimales.');
     }
@@ -75,7 +80,12 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     if (!employee.active) return problem(res, 409, 'Conflict', 'El empleado ya está dado de baja.');
     employees()
       .find({ id: employee.id })
-      .assign({ position: position || null, monthlySalary: body.monthlySalary, currency: body.currency })
+      .assign({
+        ...(fullName ? { fullName } : {}),
+        position: position || null,
+        monthlySalary: body.monthlySalary,
+        currency: body.currency,
+      })
       .write();
     res.json(findEmployee(req));
   });

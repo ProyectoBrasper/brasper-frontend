@@ -35,15 +35,17 @@
           <mat-option [value]="type">{{ 'supplierType.' + type | translate }}</mat-option>
         }
       </mat-select>
-      @if (isEdit()) {
-        <mat-hint>{{ 'suppliers.fixedLocked' | translate }}</mat-hint>
-      }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
       <mat-label>{{ 'suppliers.ruc' | translate }}</mat-label>
       <input matInput class="mono" formControlName="ruc" inputmode="numeric" maxlength="11" />
-      <mat-hint>{{ (isEdit() ? 'suppliers.fixedLocked' : supplierForm.controls.type.value === 'COMPANY' ? 'suppliers.rucRequired' : 'suppliers.rucOptional') | translate }}</mat-hint>
+      <mat-hint>
+        {{ (supplierForm.controls.type.value === 'COMPANY' ? 'suppliers.rucRequired' : 'suppliers.rucOptional') | translate }}
+        @if (isEdit()) {
+          · {{ 'suppliers.rucEditHint' | translate }}
+        }
+      </mat-hint>
       @if (isInvalidControl(supplierForm, 'ruc')) {
         <mat-error>{{ errorMessageForControl(supplierForm, 'ruc') }}</mat-error>
       }

@@ -70,7 +70,11 @@ describe('StaffStore', () => {
   it('exposes the API error and does not navigate when updating fails', () => {
     api['updateEmployee'].mockReturnValue(throwError(() => new Error('El empleado ya está dado de baja.')));
     const store = createStore();
-    store.updateEmployee(5, { position: 'Técnico', monthlySalary: 3500, currency: 'PEN' }, ['/staff/employees']);
+    store.updateEmployee(
+      5,
+      { fullName: 'Pedro Ramos', position: 'Técnico', monthlySalary: 3500, currency: 'PEN' },
+      ['/staff/employees'],
+    );
     expect(store.error()).toBe('El empleado ya está dado de baja.');
     expect(store.loading()).toBe(false);
     expect(router.navigate).not.toHaveBeenCalled();

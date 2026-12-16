@@ -21,8 +21,8 @@ export const rucValidators = (type: SupplierType): ValidatorFn[] =>
   type === SupplierType.COMPANY ? [Validators.required, Validators.pattern(RUC_PATTERN)] : [Validators.pattern(RUC_PATTERN)];
 
 /**
- * Create (`/expenses/suppliers/new`) or edit (`/expenses/suppliers/:id/edit`) a supplier. Once created, only
- * the business name and the phone can change: the type and the RUC stay locked (backend rule).
+ * Create (`/expenses/suppliers/new`) or edit (`/expenses/suppliers/:id/edit`) a supplier. Every field can be corrected;
+ * a company still needs a RUC. Expenses point to the supplier by id, so they show the corrected RUC.
  */
 @Component({
   selector: 'app-supplier-form',
@@ -79,7 +79,6 @@ export class SupplierForm extends BaseForm implements OnInit {
           ruc: supplier.ruc,
           phone: supplier.phone,
         });
-        this.lockFixedFields();
       }
     });
   }
@@ -87,7 +86,6 @@ export class SupplierForm extends BaseForm implements OnInit {
   ngOnInit(): void {
     this.expensesStore.clearError();
     if (this.isEdit()) {
-      this.lockFixedFields();
       if (!this.supplier()) {
         this.expensesStore.loadSuppliers();
       }
@@ -118,8 +116,4 @@ export class SupplierForm extends BaseForm implements OnInit {
     void this.router.navigate(['/expenses/suppliers']);
   }
 
-  private lockFixedFields(): void {
-    this.supplierForm.controls.type.disable();
-    this.supplierForm.controls.ruc.disable();
-  }
 }

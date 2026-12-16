@@ -25,6 +25,8 @@ export interface HireEmployeeRequest {
 
 /** Body of `PUT /employees/{id}` (backend `UpdateEmployeeResource`). */
 export interface UpdateEmployeeRequest {
+  /** Optional in the backend: left out, the name does not change. The UI always sends it. */
+  fullName: string;
   position: string | null;
   monthlySalary: number;
   currency: string;

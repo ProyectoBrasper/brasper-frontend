@@ -217,18 +217,30 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     res.status(201).json(supplier);
   });
 
-  // Like the backend's UpdateSupplierResource: only the name and the phone change.
+  // Like the backend's UpdateSupplierResource: RUC and type are optional (absent keeps them); a company still needs a
+  // RUC (400); a RUC of another supplier is a 409.
   server.put('/api/v1/suppliers/:id', requireRoles(...WRITERS), (req, res) => {
     const supplier = suppliers().find({ id: Number(req.params.id) }).value();
     if (!supplier) return problem(res, 404, 'Not Found', 'Proveedor no encontrado.');
     const body = req.body ?? {};
     const businessName = String(body.businessName ?? '').trim();
     const phone = String(body.phone ?? '').trim() || null;
+    const givenRuc = String(body.ruc ?? '').trim();
     if (!businessName || businessName.length > 200) {
       return problem(res, 400, 'Bad Request', 'La razón social es obligatoria (hasta 200 caracteres).');
     }
     if (phone && phone.length > 30) return problem(res, 400, 'Bad Request', 'El teléfono admite hasta 30 caracteres.');
-    suppliers().find({ id: supplier.id }).assign({ businessName, phone }).write();
+    if (body.type != null && !['COMPANY', 'NATURAL_PERSON'].includes(body.type)) {
+      return problem(res, 400, 'Bad Request', 'Tipo de proveedor no válido.');
+    }
+    if (givenRuc && !/^\d{11}$/.test(givenRuc)) return problem(res, 400, 'Bad Request', 'El RUC debe tener 11 dígitos.');
+    const type = body.type ?? supplier.type;
+    const ruc = givenRuc || supplier.ruc || null;
+    if (type === 'COMPANY' && !ruc) return problem(res, 400, 'Bad Request', 'Un proveedor empresa debe tener RUC.');
+    if (givenRuc && suppliers().find((other) => other.ruc === givenRuc && other.id !== supplier.id).value()) {
+      return problem(res, 409, 'Conflict', 'Ya existe un proveedor con ese RUC.');
+    }
+    suppliers().find({ id: supplier.id }).assign({ businessName, phone, ruc, type }).write();
     res.json(suppliers().find({ id: supplier.id }).value());
   });
 
