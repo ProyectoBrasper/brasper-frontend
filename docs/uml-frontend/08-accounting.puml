@@ -417,6 +417,7 @@ package "app" {
       }
       class LedgerAccountsApiEndpoint {
         +createAccount(command: CreateLedgerAccountCommand): Observable<LedgerAccount>
+        +rename(id: number, name: string): Observable<LedgerAccount>
       }
       class JournalEntriesApiEndpoint {
         +getByPeriod(year: number, month: number): Observable<JournalEntry[]>
@@ -443,6 +444,7 @@ package "app" {
       }
       class FixedAssetsApiEndpoint {
         +register(command: RegisterFixedAssetCommand): Observable<FixedAsset>
+        +describe(id: number, description: string): Observable<FixedAsset>
         +dispose(id: number, command: DisposeFixedAssetCommand): Observable<FixedAsset>
         +runMonthlyDepreciation(year: number, month: number): Observable<JournalEntry[]>
       }
@@ -456,6 +458,7 @@ package "app" {
         -fixedAssetsEndpoint: FixedAssetsApiEndpoint
         +getLedgerAccounts(): Observable<LedgerAccount[]>
         +createLedgerAccount(command: CreateLedgerAccountCommand): Observable<LedgerAccount>
+        +renameLedgerAccount(id: number, name: string): Observable<LedgerAccount>
         +getJournalEntries(year: number, month: number): Observable<JournalEntry[]>
         +registerJournalEntry(command: RegisterJournalEntryCommand): Observable<JournalEntry>
         +reverseJournalEntry(id: number, command: ReverseJournalEntryCommand): Observable<JournalEntry>
@@ -468,6 +471,7 @@ package "app" {
         +setTaxParameters(command: SetTaxParametersCommand): Observable<TaxParameters>
         +getFixedAssets(): Observable<FixedAsset[]>
         +registerFixedAsset(command: RegisterFixedAssetCommand): Observable<FixedAsset>
+        +describeFixedAsset(id: number, description: string): Observable<FixedAsset>
         +disposeFixedAsset(id: number, command: DisposeFixedAssetCommand): Observable<FixedAsset>
         +runMonthlyDepreciation(year: number, month: number): Observable<JournalEntry[]>
       }
@@ -531,6 +535,7 @@ package "app" {
         +canWrite: Signal<boolean>
         +loadLedgerAccounts(): void
         +createLedgerAccount(command: CreateLedgerAccountCommand): void
+        +renameLedgerAccount(id: number, name: string): void
         +countLedgerAccountsByType(type: LedgerAccountType | null): number
         +loadJournalEntries(period: Period): void
         +registerJournalEntry(command: RegisterJournalEntryCommand): void
@@ -546,6 +551,7 @@ package "app" {
         +canSetTaxParameters: Signal<boolean>
         +loadFixedAssets(): void
         +registerFixedAsset(command: RegisterFixedAssetCommand): void
+        +describeFixedAsset(id: number, description: string): void
         +disposeFixedAsset(id: number, command: DisposeFixedAssetCommand): void
         +runMonthlyDepreciation(period: Period): void
       }
@@ -615,6 +621,7 @@ package "app" {
           +typeFilter: WritableSignal<LedgerAccountType | null>
           +canWrite: Signal<boolean>
           +count(type: LedgerAccountType | null): number
+          +onRename(account: LedgerAccount): void
           +onCreate(): void
         }
         class JournalEntryList <<Component>> {
@@ -695,6 +702,7 @@ package "app" {
           +charge: Signal<MonthlyCharge>
           +posted: Signal<boolean>
           +canPost: Signal<boolean>
+          +onDescribe(asset: FixedAsset): void
           +onDispose(asset: FixedAsset): void
           +onRunDepreciation(): void
         }

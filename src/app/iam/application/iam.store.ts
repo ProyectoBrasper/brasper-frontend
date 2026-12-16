@@ -90,6 +90,15 @@ export class IamStore {
     });
   }
 
+  /** Corrects another user's full name (admin). */
+  renameUser(id: number, fullName: string): void {
+    this.start();
+    this.iamApi.renameUser(id, fullName).subscribe({
+      next: (user) => this.replaceUser(user),
+      error: (error: unknown) => this.fail(error, 'Failed to rename user'),
+    });
+  }
+
   changeUserRole(id: number, role: Role): void {
     this.start();
     this.iamApi.changeUserRole(id, role).subscribe({

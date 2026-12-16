@@ -23,7 +23,13 @@ describe('IamStore — passwords and reactivation', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
-    api = { changePassword: vi.fn(), resetUserPassword: vi.fn(), reactivateUser: vi.fn(), getUsers: vi.fn() };
+    api = {
+      changePassword: vi.fn(),
+      resetUserPassword: vi.fn(),
+      reactivateUser: vi.fn(),
+      renameUser: vi.fn(),
+      getUsers: vi.fn(),
+    };
   });
 
   it('tells the dialog when the password was changed, and keeps the session', () => {
@@ -65,5 +71,15 @@ describe('IamStore — passwords and reactivation', () => {
     store.reactivateUser(5);
     expect(api['reactivateUser']).toHaveBeenCalledWith(5);
     expect(store.users().map((u) => u.active)).toEqual([true]);
+  });
+
+  it('replaces the renamed user in the list', () => {
+    api['getUsers'].mockReturnValue(of([user(true)]));
+    api['renameUser'].mockReturnValue(of(new User({ id: 5, username: 'pramos', fullName: 'Pedro Ramos Díaz', role: Role.ROLE_ENGINEER, active: true })));
+    const store = createStore();
+    store.loadUsers();
+    store.renameUser(5, 'Pedro Ramos Díaz');
+    expect(api['renameUser']).toHaveBeenCalledWith(5, 'Pedro Ramos Díaz');
+    expect(store.users()[0].fullName).toBe('Pedro Ramos Díaz');
   });
 });

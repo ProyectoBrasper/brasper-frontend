@@ -102,6 +102,13 @@ export class AccountingStore {
     );
   }
 
+  /** Corrects an account name; the code and type stay (the backend does not change them). */
+  renameLedgerAccount(id: number, name: string): void {
+    this.run(this.accountingApi.renameLedgerAccount(id, name), 'Failed to rename ledger account', (renamed) =>
+      this.ledgerAccountsSignal.update((accounts) => accounts.map((account) => (account.id === renamed.id ? renamed : account))),
+    );
+  }
+
   /** Loads the entries of one month. */
   loadJournalEntries(period: Period): void {
     this.journalPeriod = period;
@@ -182,6 +189,13 @@ export class AccountingStore {
       this.fixedAssetsSignal.update((assets) => [...assets, asset]);
       void this.router.navigate(['/accounting/fixed-assets']);
     });
+  }
+
+  /** Corrects an asset description; amounts, dates and depreciation do not change. */
+  describeFixedAsset(id: number, description: string): void {
+    this.run(this.accountingApi.describeFixedAsset(id, description), 'Failed to update fixed asset', (described) =>
+      this.fixedAssetsSignal.update((assets) => assets.map((asset) => (asset.id === described.id ? described : asset))),
+    );
   }
 
   /** Writes an asset off; the backend answers with it and posts the disposal entry. */

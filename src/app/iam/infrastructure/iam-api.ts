@@ -35,6 +35,10 @@ export class IamApi extends BaseApi {
     return this.usersEndpoint.getAll();
   }
 
+  renameUser(id: number, fullName: string): Observable<User> {
+    return this.usersEndpoint.rename(id, fullName);
+  }
+
   changeUserRole(id: number, role: Role): Observable<User> {
     return this.usersEndpoint.changeRole(id, role);
   }

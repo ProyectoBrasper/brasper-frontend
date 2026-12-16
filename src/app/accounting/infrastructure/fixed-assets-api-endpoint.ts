@@ -128,6 +128,14 @@ export class FixedAssetsApiEndpoint extends BaseApiEndpoint<
     );
   }
 
+  /** `PUT /fixed-assets/{id}` `{description}`: only the description, also on a disposed asset. */
+  describe(id: number, description: string): Observable<FixedAsset> {
+    return this.http.put<FixedAssetResource>(`${this.endpointUrl}/${id}`, { description: description.trim() }).pipe(
+      map((resource) => this.assembler.toEntityFromResource(resource)),
+      catchError(this.handleError('Failed to update fixed asset')),
+    );
+  }
+
   /** `POST /fixed-assets/{id}/disposal`: already disposed is a 409, a date before the acquisition a 400. */
   dispose(id: number, command: DisposeFixedAssetCommand): Observable<FixedAsset> {
     return this.http.post<FixedAssetResource>(`${this.endpointUrl}/${id}/disposal`, { disposedOn: command.disposedOn }).pipe(

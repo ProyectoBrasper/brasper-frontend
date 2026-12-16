@@ -131,7 +131,9 @@
     "resetPassword": "Reset password",
     "reactivate": "Reactivate",
     "reactivateTitle": "Reactivate user",
-    "reactivateMessage": "{{name}} will be able to sign in again. Do you want to continue?"
+    "reactivateMessage": "{{name}} will be able to sign in again. Do you want to continue?",
+    "rename": "Edit name",
+    "renameTitle": "Edit the name of {{username}}"
   },
   "status": {
     "ACTIVE": "Active",
@@ -756,7 +758,9 @@
     "codeHint": "2 to 10 digits; it does not start with 0.",
     "codePattern": "Use 2 to 10 digits, not starting with 0.",
     "codeInUse": "There is already a ledger account with that code.",
-    "typeHint": "Proposed from the first digit (1–3 asset, 4 liability, 5 equity, 6 expense, 7 revenue); you can change it."
+    "typeHint": "Proposed from the first digit (1–3 asset, 4 liability, 5 equity, 6 expense, 7 revenue); you can change it.",
+    "rename": "Edit account {{code}}",
+    "renameHint": "The code and type do not change: automatic entries and reports use them."
   },
   "entrySource": {
     "MANUAL": "Manual",
@@ -962,7 +966,9 @@
     "entryPreview": "Entry to be posted",
     "debitAccumulated": "Debit 39 Accumulated depreciation",
     "debitLoss": "Debit 65 Loss on disposal",
-    "creditCost": "Credit 33 Asset cost"
+    "creditCost": "Credit 33 Asset cost",
+    "editDescription": "Edit description",
+    "editDescriptionHint": "Only the description changes: amounts, dates and depreciation stay the same."
   },
   "fixedAssetDepreciation": {
     "POSTED": "Already posted"
