@@ -167,11 +167,11 @@
     "businessName": "Razón social",
     "ruc": "RUC",
     "rucHint": "11 dígitos",
-    "rucLocked": "El RUC no se puede cambiar",
     "contactName": "Nombre de contacto",
     "phone": "Teléfono",
     "email": "Correo electrónico",
-    "empty": "Aún no hay clientes registrados."
+    "empty": "Aún no hay clientes registrados.",
+    "rucEditHint": "Corrige solo un error de tipeo; si es otra empresa, registra un cliente nuevo."
   },
   "projects": {
     "subtitle": "Cartera de proyectos y su avance",
@@ -417,9 +417,9 @@
     "ruc": "RUC",
     "rucRequired": "11 dígitos; obligatorio para una empresa",
     "rucOptional": "11 dígitos; opcional para una persona natural",
-    "fixedLocked": "No se puede cambiar",
     "phone": "Teléfono",
-    "empty": "Aún no hay proveedores registrados."
+    "empty": "Aún no hay proveedores registrados.",
+    "rucEditHint": "corrige solo un error de tipeo; si es otra empresa, registra un proveedor nuevo."
   },
   "paymentMethod": {
     "BANK_ACCOUNT": "Cuenta bancaria",

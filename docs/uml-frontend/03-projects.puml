@@ -350,6 +350,7 @@ package "app" {
           +onSubmit(): void
           +onCancel(): void
         }
+        note bottom of ClientForm : When correcting, the RUC can change (typo only;\nanother company is a new client).
         class ProjectList <<Component>> {
           -projectsStore: ProjectsStore
           -router: Router

@@ -69,7 +69,6 @@ export class ClientForm extends BaseForm implements OnInit {
           phone: client.phone,
           email: client.email,
         });
-        this.clientForm.controls.ruc.disable();
       }
     });
   }
@@ -77,7 +76,7 @@ export class ClientForm extends BaseForm implements OnInit {
   ngOnInit(): void {
     this.projectsStore.clearError();
     if (this.isEdit()) {
-      this.clientForm.controls.ruc.disable();
+      // The RUC can be corrected (backend B1.3): invoices point to the client by id and show the corrected one.
       if (!this.client()) {
         this.projectsStore.loadClients();
       }
