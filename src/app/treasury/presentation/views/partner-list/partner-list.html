@@ -40,6 +40,15 @@
           <button
             mat-stroked-button
             type="button"
+            (click)="onEditPartner(partner)"
+            [attr.aria-label]="'partners.editFor' | translate: { name: partner.fullName }"
+          >
+            <mat-icon>edit</mat-icon>
+            {{ 'common.edit' | translate }}
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
             (click)="onRegisterContribution(partner)"
             [attr.aria-label]="'partners.registerContributionFor' | translate: { name: partner.fullName }"
           >

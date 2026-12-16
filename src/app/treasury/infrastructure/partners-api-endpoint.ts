@@ -6,7 +6,11 @@ import { BaseApiEndpoint } from '../../shared/infrastructure/base-api-endpoint';
 import { BaseAssembler } from '../../shared/infrastructure/base-assembler';
 import { BaseResource } from '../../shared/infrastructure/base-resource';
 import { BaseResponse } from '../../shared/infrastructure/base-response';
-import { RegisterContributionCommand, RegisterPartnerCommand } from '../domain/model/partner.commands';
+import {
+  RegisterContributionCommand,
+  RegisterPartnerCommand,
+  UpdatePartnerCommand,
+} from '../domain/model/partner.commands';
 import { Partner, PartnerContribution } from '../domain/model/partner.entity';
 
 /** Backend `PartnerResource.ContributionResource`. */
@@ -119,6 +123,15 @@ export class PartnersApiEndpoint extends BaseApiEndpoint<Partner, PartnerResourc
     return this.http.post<PartnerResource>(this.endpointUrl, request).pipe(
       map((resource) => this.assembler.toEntityFromResource(resource)),
       catchError(this.handleError('Failed to register partner')),
+    );
+  }
+
+  /** `PUT /partners/{id}` (admin and accounting): corrects name and role; another partner's name is a 409. */
+  correct(id: number, command: UpdatePartnerCommand): Observable<Partner> {
+    const request: RegisterPartnerRequest = { fullName: command.fullName.trim(), role: optionalText(command.role) };
+    return this.http.put<PartnerResource>(`${this.endpointUrl}/${id}`, request).pipe(
+      map((resource) => this.assembler.toEntityFromResource(resource)),
+      catchError(this.handleError('Failed to update partner')),
     );
   }
 

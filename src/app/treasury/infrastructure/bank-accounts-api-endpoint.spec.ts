@@ -52,6 +52,40 @@ describe('BankAccountsApiEndpoint', () => {
     });
   });
 
+  it('corrects an account with PUT /{id}, without the currency, and maps the opening date it answers', () => {
+    endpoint
+      .correct(5, {
+        bank: Bank.BCP,
+        accountNumber: ' 193-1 ',
+        type: BankAccountType.PETTY_CASH,
+        openingBalance: 300.5,
+        openedOn: '2026-10-15',
+      })
+      .subscribe((account) => {
+        expect(account.openedOn).toBe('2026-10-15');
+        expect(account.openingBalance).toBe(300.5);
+      });
+    const request = http.expectOne((r) => r.url.endsWith('/bank-accounts/5'));
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({
+      bank: 'BCP',
+      accountNumber: '193-1',
+      type: 'PETTY_CASH',
+      openingBalance: 300.5,
+      openedOn: '2026-10-15',
+    });
+    request.flush({
+      id: 5,
+      bank: 'BCP',
+      accountNumber: '193-1',
+      type: 'PETTY_CASH',
+      currency: 'PEN',
+      openingBalance: '300.50',
+      openedOn: '2026-10-15',
+      currentBalance: '300.50',
+    });
+  });
+
   it('reads the movements of a month and maps a missing concept to an empty string', () => {
     endpoint.getMovements(1, 2026, 10).subscribe((movements) => {
       expect(movements[0].isInflow()).toBe(true);

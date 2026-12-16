@@ -548,7 +548,10 @@
     "inflow": "Ingreso",
     "outflow": "Egreso",
     "periodTotals": "Totales del período",
-    "noMovements": "No hay movimientos en este período."
+    "noMovements": "No hay movimientos en este período.",
+    "edit": "Editar cuenta",
+    "editSubtitle": "Corrige los datos con los que se abrió la cuenta",
+    "editNote": "Si la cuenta ya tiene movimientos, solo se pueden cambiar el banco y el número."
   },
   "movementDirection": {
     "INFLOW": "Ingreso",
@@ -725,7 +728,9 @@
     "expenseNote": "Si el socio pagó un gasto con su dinero, regístralo en Gastos con el medio de pago \"Aporte de socio\".",
     "fullName": "Nombre completo",
     "fullNameHint": "Debe ser único.",
-    "roleOptional": "Cargo (opcional)"
+    "roleOptional": "Cargo (opcional)",
+    "edit": "Editar socio",
+    "editFor": "Editar a {{name}}"
   },
   "ledgerAccountType": {
     "ASSET": "Activo",

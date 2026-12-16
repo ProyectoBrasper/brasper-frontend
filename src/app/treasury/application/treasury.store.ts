@@ -8,6 +8,7 @@ import { Period } from '../../shared/domain/model/period';
 import { RegisterAdjustmentCommand, TransferFundsCommand } from '../domain/model/cash-movement.commands';
 import { CashMovement } from '../domain/model/cash-movement.entity';
 import { OpenBankAccountCommand } from '../domain/model/open-bank-account.command';
+import { UpdateBankAccountCommand } from '../domain/model/update-bank-account.command';
 import { movementTotals, sortMovements } from '../domain/services/movement-figures';
 import { CashFlowWeek } from '../../shared/domain/model/cash-flow-week';
 import { PaymentStatus } from '../../shared/domain/model/payment-status';
@@ -17,7 +18,11 @@ import { countByStatus, outstandingBalance } from '../domain/services/payable-fi
 import { PayInstallmentCommand, RegisterLoanCommand, ScheduleInstallmentCommand } from '../domain/model/loan.commands';
 import { Loan, LoanType } from '../domain/model/loan.entity';
 import { countByType } from '../domain/services/loan-figures';
-import { RegisterContributionCommand, RegisterPartnerCommand } from '../domain/model/partner.commands';
+import {
+  RegisterContributionCommand,
+  RegisterPartnerCommand,
+  UpdatePartnerCommand,
+} from '../domain/model/partner.commands';
 import { Partner } from '../domain/model/partner.entity';
 import { TreasuryApi } from '../infrastructure/treasury-api';
 
@@ -76,6 +81,17 @@ export class TreasuryStore {
   openBankAccount(command: OpenBankAccountCommand, navigateTo: string[]): void {
     this.run(this.treasuryApi.openBankAccount(command), 'Failed to open bank account', (account) => {
       this.bankAccountsSignal.update((accounts) => [...accounts, account]);
+      void this.router.navigate(navigateTo);
+    });
+  }
+
+  /**
+   * Corrects an account and navigates to `navigateTo` when the API accepts it. A taken number or an account with
+   * movements that changes its type, opening balance or date is a 409: the form stays open with the message.
+   */
+  updateBankAccount(id: number, command: UpdateBankAccountCommand, navigateTo: string[]): void {
+    this.run(this.treasuryApi.updateBankAccount(id, command), 'Failed to update bank account', (account) => {
+      this.upsertAccount(account);
       void this.router.navigate(navigateTo);
     });
   }
@@ -213,6 +229,13 @@ export class TreasuryStore {
   /** Registers a partner; the backend answers with it (a name already in use is a 409). */
   registerPartner(command: RegisterPartnerCommand): void {
     this.run(this.treasuryApi.registerPartner(command), 'Failed to register partner', (partner) =>
+      this.upsertPartner(partner),
+    );
+  }
+
+  /** Corrects a partner's name and role; another partner's name is a 409. Its contributions do not change. */
+  updatePartner(id: number, command: UpdatePartnerCommand): void {
+    this.run(this.treasuryApi.updatePartner(id, command), 'Failed to update partner', (partner) =>
       this.upsertPartner(partner),
     );
   }
