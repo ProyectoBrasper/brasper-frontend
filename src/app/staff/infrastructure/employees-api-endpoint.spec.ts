@@ -45,11 +45,13 @@ describe('EmployeesApiEndpoint', () => {
     request.flush(resource);
   });
 
-  it('updates only the position and the salary with PUT', () => {
-    endpoint.updateEmployee(6, { position: 'Asistente', monthlySalary: 3200.5, currency: 'PEN' }).subscribe();
+  it('updates the name (trimmed), the position and the salary with PUT', () => {
+    endpoint
+      .updateEmployee(6, { fullName: ' Ana Pérez ', position: 'Asistente', monthlySalary: 3200.5, currency: 'PEN' })
+      .subscribe();
     const request = http.expectOne((r) => r.url.endsWith('/employees/6'));
     expect(request.request.method).toBe('PUT');
-    expect(request.request.body).toEqual({ position: 'Asistente', monthlySalary: 3200.5, currency: 'PEN' });
+    expect(request.request.body).toEqual({ fullName: 'Ana Pérez', position: 'Asistente', monthlySalary: 3200.5, currency: 'PEN' });
     request.flush({ ...resource, position: 'Asistente', monthlySalary: 3200.5 });
   });
 

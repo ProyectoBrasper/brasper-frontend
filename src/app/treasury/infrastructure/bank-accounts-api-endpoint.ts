@@ -10,6 +10,7 @@ import { BankAccount, BankAccountType } from '../domain/model/bank-account.entit
 import { RegisterAdjustmentCommand, TransferFundsCommand } from '../domain/model/cash-movement.commands';
 import { CashMovement } from '../domain/model/cash-movement.entity';
 import { OpenBankAccountCommand } from '../domain/model/open-bank-account.command';
+import { UpdateBankAccountCommand } from '../domain/model/update-bank-account.command';
 import {
   CashMovementAssembler,
   CashMovementResource,
@@ -27,6 +28,15 @@ export interface OpenBankAccountRequest {
   openedOn: string;
 }
 
+/** Body of `PUT /bank-accounts/{id}` (backend `UpdateBankAccountResource`): no currency, it never changes. */
+export interface UpdateBankAccountRequest {
+  bank: string;
+  accountNumber: string;
+  type: string;
+  openingBalance: number;
+  openedOn: string;
+}
+
 /** Backend `BankAccountResource`. */
 export interface BankAccountResource extends BaseResource {
   bank: string;
@@ -34,6 +44,7 @@ export interface BankAccountResource extends BaseResource {
   type: string;
   currency: string;
   openingBalance: number;
+  openedOn?: string | null;
   currentBalance: number;
 }
 
@@ -56,6 +67,7 @@ export class BankAccountAssembler implements BaseAssembler<BankAccount, BankAcco
       type: resource.type as BankAccountType,
       currency: resource.currency,
       openingBalance: Number(resource.openingBalance),
+      openedOn: resource.openedOn ?? null,
       currentBalance: Number(resource.currentBalance),
     });
   }
@@ -68,6 +80,7 @@ export class BankAccountAssembler implements BaseAssembler<BankAccount, BankAcco
       type: entity.type,
       currency: entity.currency,
       openingBalance: entity.openingBalance,
+      openedOn: entity.openedOn,
       currentBalance: entity.currentBalance,
     };
   }
@@ -106,6 +119,24 @@ export class BankAccountsApiEndpoint extends BaseApiEndpoint<
     return this.http.post<BankAccountResource>(this.endpointUrl, request).pipe(
       map((resource) => this.assembler.toEntityFromResource(resource)),
       catchError(this.handleError('Failed to open bank account')),
+    );
+  }
+
+  /**
+   * `PUT /bank-accounts/{id}` (admin and accounting). Named `correct` because `update` belongs to the base endpoint.
+   * 409 if the number is taken or if an account with movements changes its type, opening balance or date.
+   */
+  correct(id: number, command: UpdateBankAccountCommand): Observable<BankAccount> {
+    const request: UpdateBankAccountRequest = {
+      bank: command.bank,
+      accountNumber: command.accountNumber.trim(),
+      type: command.type,
+      openingBalance: command.openingBalance,
+      openedOn: command.openedOn,
+    };
+    return this.http.put<BankAccountResource>(`${this.endpointUrl}/${id}`, request).pipe(
+      map((resource) => this.assembler.toEntityFromResource(resource)),
+      catchError(this.handleError('Failed to update bank account')),
     );
   }
 

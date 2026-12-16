@@ -4,6 +4,9 @@ export interface RegisterPartnerCommand {
   role: string | null;
 }
 
+/** Corrects a partner (backend `UpdatePartnerResource`): same fields and rules as registering one. */
+export type UpdatePartnerCommand = RegisterPartnerCommand;
+
 /**
  * A contribution to register (backend `RegisterContributionResource`). The backend leaves the account optional, but
  * the UI always sends it: a contribution without an account (and without an expense, which the UI never sets) moves

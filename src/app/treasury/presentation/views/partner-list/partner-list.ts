@@ -19,14 +19,17 @@ import {
   RegisterContributionData,
   RegisterContributionDialog,
 } from '../../components/register-contribution-dialog/register-contribution-dialog';
-import { RegisterPartnerDialog } from '../../components/register-partner-dialog/register-partner-dialog';
+import {
+  PartnerDialogData,
+  RegisterPartnerDialog,
+} from '../../components/register-partner-dialog/register-partner-dialog';
 
 const today = new Date();
 
 /**
  * Partners and their contributions (`/treasury/partners`): one card per partner with what they put in overall, and
  * the contributions of the chosen month (the backend sends them inside each partner, so the month is filtered here).
- * Admin and accounting register partners and contributions; management only reads.
+ * Admin and accounting register and correct partners and register contributions; management only reads.
  */
 @Component({
   selector: 'app-partner-list',
@@ -90,6 +93,21 @@ export class PartnerList implements OnInit {
       .subscribe((command) => {
         if (command) {
           this.treasuryStore.registerPartner(command);
+        }
+      });
+  }
+
+  /** Corrects the name or role; the dialog opens with the current values. */
+  onEditPartner(partner: Partner): void {
+    this.dialog
+      .open<RegisterPartnerDialog, PartnerDialogData, RegisterPartnerCommand>(RegisterPartnerDialog, {
+        data: { partner },
+        width: '480px',
+      })
+      .afterClosed()
+      .subscribe((command) => {
+        if (command) {
+          this.treasuryStore.updatePartner(partner.id, command);
         }
       });
   }

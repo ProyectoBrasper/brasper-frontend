@@ -30,6 +30,7 @@ export class BankAccount implements BaseEntity {
   #type: BankAccountType;
   #currency: string;
   #openingBalance: number;
+  #openedOn: string | null;
   #currentBalance: number;
 
   constructor(account: {
@@ -39,6 +40,8 @@ export class BankAccount implements BaseEntity {
     type: BankAccountType;
     currency: string;
     openingBalance: number;
+    /** `yyyy-MM-dd`; optional so fixtures that do not care can leave it out. */
+    openedOn?: string | null;
     currentBalance: number;
   }) {
     this.#id = account.id;
@@ -47,6 +50,7 @@ export class BankAccount implements BaseEntity {
     this.#type = account.type;
     this.#currency = account.currency;
     this.#openingBalance = account.openingBalance;
+    this.#openedOn = account.openedOn ?? null;
     this.#currentBalance = account.currentBalance;
   }
 
@@ -76,6 +80,10 @@ export class BankAccount implements BaseEntity {
 
   get openingBalance(): number {
     return this.#openingBalance;
+  }
+
+  get openedOn(): string | null {
+    return this.#openedOn;
   }
 
   get currentBalance(): number {

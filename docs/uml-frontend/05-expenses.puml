@@ -296,6 +296,7 @@ package "app" {
           +onSubmit(): void
           +onCancel(): void
         }
+        note bottom of SupplierForm : When correcting, RUC and type can change;\na company still needs a RUC.
         class ExpenseList <<Component>> {
           -expensesStore: ExpensesStore
           -projectsStore: ProjectsStore

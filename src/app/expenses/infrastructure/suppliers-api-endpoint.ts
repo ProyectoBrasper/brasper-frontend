@@ -27,7 +27,13 @@ export class SuppliersApiEndpoint extends BaseApiEndpoint<
   }
 
   override update(supplier: Supplier, id: number): Observable<Supplier> {
-    const body = { businessName: supplier.businessName, phone: supplier.phone || null };
+    // Backend B1.3: RUC and type can be corrected; a blank RUC is left out, so the current one stays.
+    const body = {
+      businessName: supplier.businessName,
+      phone: supplier.phone || null,
+      ruc: supplier.ruc.trim() || null,
+      type: supplier.type,
+    };
     return this.http.put<SupplierResource>(`${this.endpointUrl}/${id}`, body).pipe(
       map((resource) => this.assembler.toEntityFromResource(resource)),
       catchError(this.handleError('Failed to update supplier')),

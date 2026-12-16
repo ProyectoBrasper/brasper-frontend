@@ -123,6 +123,7 @@ package "app" {
         +signUp(command: SignUpCommand): Observable<User>
       }
       class UsersApiEndpoint {
+        +rename(id: number, fullName: string): Observable<User>
         +changeRole(id: number, role: Role): Observable<User>
         +deactivate(id: number): Observable<User>
       }
@@ -135,6 +136,7 @@ package "app" {
         +signIn(command: SignInCommand): Observable<{user: User, token: string}>
         +signUp(command: SignUpCommand): Observable<User>
         +getUsers(): Observable<User[]>
+        +renameUser(id: number, fullName: string): Observable<User>
         +changeUserRole(id: number, role: Role): Observable<User>
         +deactivateUser(id: number): Observable<User>
         +reactivateUser(id: number): Observable<User>
@@ -184,6 +186,7 @@ package "app" {
         +signUp(command: SignUpCommand, navigateTo: string[]): void
         +signOut(): void
         +loadUsers(): void
+        +renameUser(id: number, fullName: string): void
         +changeUserRole(id: number, role: Role): void
         +deactivateUser(id: number): void
         +reactivateUser(id: number): void
@@ -258,6 +261,7 @@ package "app" {
           +onChangeRole(id: number, role: Role): void
           +onDeactivate(id: number): void
           +onReactivate(id: number): void
+          +onRename(user: User): void
           +onResetPassword(user: User): void
         }
       }

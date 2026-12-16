@@ -25,6 +25,7 @@ describe('AccountingStore — chart of accounts', () => {
     api = {
       getLedgerAccounts: vi.fn().mockReturnValue(of(backendChart())),
       createLedgerAccount: vi.fn(),
+      renameLedgerAccount: vi.fn(),
       getTaxParametersAt: vi.fn(),
     };
   });
@@ -62,5 +63,17 @@ describe('AccountingStore — chart of accounts', () => {
     store.loadTaxParametersAt('2026-11-10');
     expect(store.taxParameters()).toBeNull();
     expect(store.error()).toBe('Sesión no válida.');
+  });
+
+  it('replaces the renamed account in place, keeping code order', () => {
+    const store = createStore();
+    const first = store.ledgerAccounts()[0];
+    api['renameLedgerAccount'].mockReturnValue(
+      of(new LedgerAccount({ id: first.id, code: first.code, name: 'Caja y bancos', type: first.type, active: true })),
+    );
+    store.renameLedgerAccount(first.id, 'Caja y bancos');
+    expect(api['renameLedgerAccount']).toHaveBeenCalledWith(first.id, 'Caja y bancos');
+    expect(store.ledgerAccounts()[0].name).toBe('Caja y bancos');
+    expect(store.ledgerAccounts()).toHaveLength(21);
   });
 });

@@ -9,6 +9,7 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { EditTextDialog } from '../../../../shared/presentation/components/edit-text-dialog/edit-text-dialog';
 import { filter } from 'rxjs';
 import { ConfirmDialog } from '../../../../shared/presentation/components/confirm-dialog/confirm-dialog';
 import { PageHeader } from '../../../../shared/presentation/components/page-header/page-header';
@@ -98,6 +99,16 @@ export class UserList implements OnInit {
     this.confirm('users.reactivateTitle', 'users.reactivateMessage', { name: user?.fullName }).subscribe(() =>
       this.iamStore.reactivateUser(id),
     );
+  }
+
+  /** Corrects the full name; the username and the role stay. */
+  onRename(user: User): void {
+    EditTextDialog.edit(this.dialog, {
+      title: this.translate.instant('users.renameTitle', { username: user.username }),
+      label: this.translate.instant('users.fullName'),
+      value: user.fullName,
+      maxLength: 150,
+    }).subscribe((fullName) => this.iamStore.renameUser(user.id, fullName));
   }
 
   onResetPassword(user: User): void {

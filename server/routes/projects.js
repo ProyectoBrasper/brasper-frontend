@@ -35,16 +35,23 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     res.status(201).json(client);
   });
 
-  // Like the backend's UpdateClientResource: the RUC is not editable.
+  // Like the backend's UpdateClientResource: the RUC is optional (absent or blank keeps it), 11 digits (400) and not
+  // another client's (409).
   server.put('/api/v1/clients/:id', canWrite, (req, res) => {
     const id = Number(req.params.id);
     if (!clients().find({ id }).value()) return problem(res, 404, 'Not Found', 'Cliente no encontrado.');
     const body = req.body ?? {};
     const error = invalidClient(body);
     if (error) return problem(res, 400, 'Bad Request', error);
+    const ruc = String(body.ruc ?? '').trim();
+    if (ruc && !/^\d{11}$/.test(ruc)) return problem(res, 400, 'Bad Request', 'El RUC debe tener 11 dígitos.');
+    if (ruc && clients().find((other) => other.ruc === ruc && other.id !== id).value()) {
+      return problem(res, 409, 'Conflict', 'Ya existe un cliente con ese RUC.');
+    }
     clients()
       .find({ id })
       .assign({
+        ...(ruc ? { ruc } : {}),
         businessName: text(body.businessName, 200),
         contactName: text(body.contactName, 150),
         phone: text(body.phone, 30),

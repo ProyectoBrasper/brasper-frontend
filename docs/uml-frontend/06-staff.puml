@@ -144,6 +144,7 @@ package "app" {
         +hiredOn: string
       }
       class UpdateEmployeeRequest <<Request>> {
+        +fullName: string
         +position: string | null
         +monthlySalary: number
         +currency: string

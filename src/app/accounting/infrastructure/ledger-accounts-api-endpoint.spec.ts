@@ -50,4 +50,12 @@ describe('LedgerAccountsApiEndpoint', () => {
       );
     expect(message).toBe('Ya existe una cuenta contable con ese código.');
   });
+
+  it('renames with PUT /ledger-accounts/{id}, only the trimmed name', () => {
+    endpoint.rename(5, ' IGV por pagar ').subscribe((account) => expect(account.name).toBe('IGV por pagar'));
+    const request = http.expectOne((r) => r.url.endsWith('/ledger-accounts/5'));
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ name: 'IGV por pagar' });
+    request.flush({ id: 5, code: '40111', name: 'IGV por pagar', type: 'LIABILITY', active: true });
+  });
 });

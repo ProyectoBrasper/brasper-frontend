@@ -7,7 +7,9 @@ import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { TranslatePipe } from '@ngx-translate/core';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { EditTextDialog } from '../../../../shared/presentation/components/edit-text-dialog/edit-text-dialog';
 import { PageHeader } from '../../../../shared/presentation/components/page-header/page-header';
 import { StatusChip } from '../../../../shared/presentation/components/status-chip/status-chip';
 import { AccountingStore } from '../../../application/accounting.store';
@@ -32,6 +34,7 @@ import {
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
+    MatTooltipModule,
     TranslatePipe,
     PageHeader,
     StatusChip,
@@ -42,13 +45,14 @@ import {
 export class LedgerAccountList implements OnInit {
   private readonly accountingStore = inject(AccountingStore);
   private readonly dialog = inject(MatDialog);
+  private readonly translate = inject(TranslateService);
 
   readonly loading = this.accountingStore.loading;
   readonly error = this.accountingStore.error;
   readonly canWrite = this.accountingStore.canWrite;
   readonly types: readonly (LedgerAccountType | null)[] = [null, ...LEDGER_ACCOUNT_TYPES];
   readonly typeFilter = signal<LedgerAccountType | null>(null);
-  readonly displayedColumns = ['code', 'name', 'type', 'active'];
+  readonly displayedColumns = computed(() => ['code', 'name', 'type', 'active', ...(this.canWrite() ? ['actions'] : [])]);
 
   readonly sort = viewChild(MatSort);
   readonly paginator = viewChild(MatPaginator);
@@ -87,6 +91,17 @@ export class LedgerAccountList implements OnInit {
 
   count(type: LedgerAccountType | null): number {
     return this.accountingStore.countLedgerAccountsByType(type);
+  }
+
+  /** Only the name changes: the code and type drive the automatic entries and the reports. */
+  onRename(account: LedgerAccount): void {
+    EditTextDialog.edit(this.dialog, {
+      title: this.translate.instant('ledgerAccounts.rename', { code: account.code }),
+      label: this.translate.instant('ledgerAccounts.name'),
+      value: account.name,
+      maxLength: 200,
+      hint: this.translate.instant('ledgerAccounts.renameHint'),
+    }).subscribe((name) => this.accountingStore.renameLedgerAccount(account.id, name));
   }
 
   onCreate(): void {

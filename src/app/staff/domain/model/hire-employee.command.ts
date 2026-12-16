@@ -8,8 +8,12 @@ export interface HireEmployeeCommand {
   hiredOn: string;
 }
 
-/** What can change after hiring (backend `UpdateEmployeeResource`): position and salary. */
+/**
+ * What can change after hiring (backend `UpdateEmployeeResource`): name, position and salary. The DNI and the hiring
+ * date never change.
+ */
 export interface UpdateEmployeeCommand {
+  fullName: string;
   position: string;
   monthlySalary: number;
   currency: string;

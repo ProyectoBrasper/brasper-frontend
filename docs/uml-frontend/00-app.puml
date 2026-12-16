@@ -111,6 +111,7 @@ package "app" {
       +'bank-accounts' -> BankAccountList
       +'bank-accounts/new' -> BankAccountForm
       +'bank-accounts/:id' -> BankAccountDetail
+      +'bank-accounts/:id/edit' -> BankAccountForm
       +'payables' -> PayableList
       +'payables/new' -> PayableForm
       +'loans' -> LoanList

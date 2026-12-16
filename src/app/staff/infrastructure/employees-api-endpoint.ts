@@ -15,7 +15,7 @@ import {
 
 /**
  * Client for `/employees` (admin, accounting and management read; admin and accounting write):
- * list (`?active=` optional), get, `POST` hires, `PUT /{id}` changes position and salary, and
+ * list (`?active=` optional), get, `POST` hires, `PUT /{id}` changes name, position and salary, and
  * `POST /{id}/termination {terminatedOn}` terminates.
  */
 export class EmployeesApiEndpoint extends BaseApiEndpoint<
@@ -49,6 +49,7 @@ export class EmployeesApiEndpoint extends BaseApiEndpoint<
 
   updateEmployee(id: number, command: UpdateEmployeeCommand): Observable<Employee> {
     const request: UpdateEmployeeRequest = {
+      fullName: command.fullName.trim(),
       position: command.position.trim() || null,
       monthlySalary: command.monthlySalary,
       currency: command.currency,

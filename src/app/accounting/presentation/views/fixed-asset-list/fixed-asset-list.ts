@@ -11,6 +11,7 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { EditTextDialog } from '../../../../shared/presentation/components/edit-text-dialog/edit-text-dialog';
 import { Money } from '../../../../shared/domain/model/money';
 import { Period } from '../../../../shared/domain/model/period';
 import { ConfirmDialog } from '../../../../shared/presentation/components/confirm-dialog/confirm-dialog';
@@ -156,6 +157,17 @@ export class FixedAssetList implements OnInit {
         amount: new Money(this.charge().total).format(),
       }),
     }).subscribe(() => this.accountingStore.runMonthlyDepreciation(period));
+  }
+
+  /** Only the description, also on a disposed asset: amounts, dates and depreciation do not change. */
+  onDescribe(asset: FixedAsset): void {
+    EditTextDialog.edit(this.dialog, {
+      title: this.translate.instant('fixedAssets.editDescription'),
+      label: this.translate.instant('fixedAssets.description'),
+      value: asset.description,
+      maxLength: 300,
+      hint: this.translate.instant('fixedAssets.editDescriptionHint'),
+    }).subscribe((description) => this.accountingStore.describeFixedAsset(asset.id, description));
   }
 
   onDispose(asset: FixedAsset): void {

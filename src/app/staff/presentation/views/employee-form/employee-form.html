@@ -28,9 +28,6 @@
     <mat-form-field appearance="outline" class="full">
       <mat-label>{{ 'employees.fullName' | translate }}</mat-label>
       <input matInput formControlName="fullName" autocomplete="name" />
-      @if (isEdit()) {
-        <mat-hint>{{ 'employees.locked' | translate }}</mat-hint>
-      }
       @if (isInvalidControl(employeeForm, 'fullName')) {
         <mat-error>{{ errorMessageForControl(employeeForm, 'fullName') }}</mat-error>
       }

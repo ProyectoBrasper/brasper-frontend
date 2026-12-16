@@ -37,6 +37,7 @@ describe('TreasuryStore — partners', () => {
       getPartners: vi.fn().mockReturnValue(of(datosPartners())),
       getBankAccounts: vi.fn().mockReturnValue(of([])),
       registerPartner: vi.fn(),
+      updatePartner: vi.fn(),
       registerContribution: vi.fn(),
     };
   });
@@ -55,6 +56,25 @@ describe('TreasuryStore — partners', () => {
     store.registerPartner({ fullName: 'Roberto Salas Lazo', role: null });
     expect(store.error()).toBe('Ya existe un socio con ese nombre.');
     expect(store.partners()).toHaveLength(2);
+  });
+
+  it('replaces the corrected partner in place, keeping the order and the balances', () => {
+    api['updatePartner'].mockReturnValue(of(new Partner({ id: 1, fullName: 'Nombre corregido', role: 'Gerente' })));
+    const store = createStore();
+    store.updatePartner(1, { fullName: 'Nombre corregido', role: 'Gerente' });
+    expect(api['updatePartner']).toHaveBeenCalledWith(1, { fullName: 'Nombre corregido', role: 'Gerente' });
+    expect(store.partners().map((p) => p.id)).toEqual([1, 2]);
+    expect(store.getPartnerById(1)?.fullName).toBe('Nombre corregido');
+    expect(api['getBankAccounts']).not.toHaveBeenCalled();
+  });
+
+  it('shows the API error and keeps the partner when another one has the name', () => {
+    api['updatePartner'].mockReturnValue(throwError(() => new Error('Ya existe un socio con ese nombre.')));
+    const store = createStore();
+    const before = store.getPartnerById(1)?.fullName;
+    store.updatePartner(1, { fullName: 'Otro socio', role: null });
+    expect(store.error()).toBe('Ya existe un socio con ese nombre.');
+    expect(store.getPartnerById(1)?.fullName).toBe(before);
   });
 
   it('replaces the partner after a contribution and re-reads the balances (the cash came into the account)', () => {

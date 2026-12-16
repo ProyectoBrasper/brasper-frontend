@@ -62,6 +62,16 @@ describe('PartnersApiEndpoint', () => {
     request.flush({ id: 3, fullName: 'Lucía Paredes', role: null, totalContributed: 0, contributions: [] });
   });
 
+  it('corrects a partner with PUT /partners/{id}, the name trimmed and a blank role as null', () => {
+    endpoint.correct(3, { fullName: ' Lucía Paredes Ruiz ', role: ' ' }).subscribe((partner) => {
+      expect(partner.fullName).toBe('Lucía Paredes Ruiz');
+    });
+    const request = http.expectOne((r) => r.url.endsWith('/partners/3'));
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ fullName: 'Lucía Paredes Ruiz', role: null });
+    request.flush({ id: 3, fullName: 'Lucía Paredes Ruiz', role: null, totalContributed: 0, contributions: [] });
+  });
+
   it('registers a contribution with POST /partners/{id}/contributions and answers with the partner', () => {
     endpoint
       .registerContribution(2, {

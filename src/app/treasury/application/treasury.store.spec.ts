@@ -37,7 +37,11 @@ describe('TreasuryStore', () => {
   beforeEach(() => {
     role = Role.ROLE_ACCOUNTING;
     router = { navigate: vi.fn() };
-    api = { getBankAccounts: vi.fn().mockReturnValue(of(datosAccounts())), openBankAccount: vi.fn() };
+    api = {
+      getBankAccounts: vi.fn().mockReturnValue(of(datosAccounts())),
+      openBankAccount: vi.fn(),
+      updateBankAccount: vi.fn(),
+    };
   });
 
   it('adds up the cash of the PEN accounts (DATOS.md: S/ 494,350.00)', () => {
@@ -75,6 +79,32 @@ describe('TreasuryStore', () => {
     );
     expect(store.error()).toBe('Ya existe una cuenta bancaria con ese número.');
     expect(store.loading()).toBe(false);
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('replaces the corrected account and goes back to its detail', () => {
+    const corrected = new BankAccount({ id: 2, bank: 'BCP', accountNumber: '002-9', type: BankAccountType.CHECKING, currency: 'PEN', openingBalance: 96200, openedOn: '2026-01-01', currentBalance: 96200 });
+    api['updateBankAccount'].mockReturnValue(of(corrected));
+    const store = createStore();
+    store.loadBankAccounts();
+    const command = { bank: Bank.BCP, accountNumber: '002-9', type: BankAccountType.CHECKING, openingBalance: 96200, openedOn: '2026-01-01' };
+    store.updateBankAccount(2, command, ['/treasury/bank-accounts', '2']);
+    expect(api['updateBankAccount']).toHaveBeenCalledWith(2, command);
+    expect(store.bankAccounts()).toHaveLength(4);
+    expect(store.getBankAccountById(2)?.accountNumber).toBe('002-9');
+    expect(router.navigate).toHaveBeenCalledWith(['/treasury/bank-accounts', '2']);
+  });
+
+  it('keeps the form open with the message when an account with movements changes its opening data', () => {
+    const message = 'La cuenta ya tiene movimientos: su tipo, saldo inicial y fecha de apertura ya no se pueden cambiar.';
+    api['updateBankAccount'].mockReturnValue(throwError(() => new Error(message)));
+    const store = createStore();
+    store.updateBankAccount(
+      1,
+      { bank: Bank.BCP, accountNumber: '001', type: BankAccountType.CHECKING, openingBalance: 1, openedOn: '2026-01-01' },
+      ['/treasury/bank-accounts', '1'],
+    );
+    expect(store.error()).toBe(message);
     expect(router.navigate).not.toHaveBeenCalled();
   });
 

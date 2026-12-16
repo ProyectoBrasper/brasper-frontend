@@ -131,7 +131,9 @@
     "resetPassword": "Resetear contraseña",
     "reactivate": "Reactivar",
     "reactivateTitle": "Reactivar usuario",
-    "reactivateMessage": "{{name}} podrá volver a ingresar a la plataforma. ¿Deseas continuar?"
+    "reactivateMessage": "{{name}} podrá volver a ingresar a la plataforma. ¿Deseas continuar?",
+    "rename": "Editar nombre",
+    "renameTitle": "Editar nombre de {{username}}"
   },
   "status": {
     "ACTIVE": "Activo",
@@ -165,11 +167,11 @@
     "businessName": "Razón social",
     "ruc": "RUC",
     "rucHint": "11 dígitos",
-    "rucLocked": "El RUC no se puede cambiar",
     "contactName": "Nombre de contacto",
     "phone": "Teléfono",
     "email": "Correo electrónico",
-    "empty": "Aún no hay clientes registrados."
+    "empty": "Aún no hay clientes registrados.",
+    "rucEditHint": "Corrige solo un error de tipeo; si es otra empresa, registra un cliente nuevo."
   },
   "projects": {
     "subtitle": "Cartera de proyectos y su avance",
@@ -415,9 +417,9 @@
     "ruc": "RUC",
     "rucRequired": "11 dígitos; obligatorio para una empresa",
     "rucOptional": "11 dígitos; opcional para una persona natural",
-    "fixedLocked": "No se puede cambiar",
     "phone": "Teléfono",
-    "empty": "Aún no hay proveedores registrados."
+    "empty": "Aún no hay proveedores registrados.",
+    "rucEditHint": "corrige solo un error de tipeo; si es otra empresa, registra un proveedor nuevo."
   },
   "paymentMethod": {
     "BANK_ACCOUNT": "Cuenta bancaria",
@@ -548,7 +550,10 @@
     "inflow": "Ingreso",
     "outflow": "Egreso",
     "periodTotals": "Totales del período",
-    "noMovements": "No hay movimientos en este período."
+    "noMovements": "No hay movimientos en este período.",
+    "edit": "Editar cuenta",
+    "editSubtitle": "Corrige los datos con los que se abrió la cuenta",
+    "editNote": "Si la cuenta ya tiene movimientos, solo se pueden cambiar el banco y el número."
   },
   "movementDirection": {
     "INFLOW": "Ingreso",
@@ -725,7 +730,9 @@
     "expenseNote": "Si el socio pagó un gasto con su dinero, regístralo en Gastos con el medio de pago \"Aporte de socio\".",
     "fullName": "Nombre completo",
     "fullNameHint": "Debe ser único.",
-    "roleOptional": "Cargo (opcional)"
+    "roleOptional": "Cargo (opcional)",
+    "edit": "Editar socio",
+    "editFor": "Editar a {{name}}"
   },
   "ledgerAccountType": {
     "ASSET": "Activo",
@@ -751,7 +758,9 @@
     "codeHint": "De 2 a 10 dígitos; no empieza con 0.",
     "codePattern": "Usa de 2 a 10 dígitos, sin empezar con 0.",
     "codeInUse": "Ya existe una cuenta contable con ese código.",
-    "typeHint": "Se propone por el primer dígito (1–3 activo, 4 pasivo, 5 patrimonio, 6 gasto, 7 ingreso); puedes cambiarlo."
+    "typeHint": "Se propone por el primer dígito (1–3 activo, 4 pasivo, 5 patrimonio, 6 gasto, 7 ingreso); puedes cambiarlo.",
+    "rename": "Editar cuenta {{code}}",
+    "renameHint": "El código y el tipo no cambian: los usan los asientos automáticos y los reportes."
   },
   "entrySource": {
     "MANUAL": "Manual",
@@ -957,7 +966,9 @@
     "entryPreview": "Asiento que se registrará",
     "debitAccumulated": "Debe 39 Depreciación acumulada",
     "debitLoss": "Debe 65 Pérdida por baja",
-    "creditCost": "Haber 33 Costo del activo"
+    "creditCost": "Haber 33 Costo del activo",
+    "editDescription": "Editar descripción",
+    "editDescriptionHint": "Solo cambia la descripción: montos, fechas y depreciación quedan igual."
   },
   "fixedAssetDepreciation": {
     "POSTED": "Ya contabilizada"

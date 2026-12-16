@@ -68,6 +68,17 @@ export class LedgerAccountsApiEndpoint extends BaseApiEndpoint<
     );
   }
 
+  /**
+   * `PUT /ledger-accounts/{id}` `{name}` (admin and accounting): only the name changes, the code and type drive the
+   * automatic entries and the reports. Not `update`: that name belongs to the base endpoint.
+   */
+  rename(id: number, name: string): Observable<LedgerAccount> {
+    return this.http.put<LedgerAccountResource>(`${this.endpointUrl}/${id}`, { name: name.trim() }).pipe(
+      map((resource) => this.assembler.toEntityFromResource(resource)),
+      catchError(this.handleError('Failed to rename ledger account')),
+    );
+  }
+
   /** `POST /ledger-accounts`: a code already in use is a 409. It starts active. */
   createAccount(command: CreateLedgerAccountCommand): Observable<LedgerAccount> {
     const request: CreateLedgerAccountRequest = { code: command.code.trim(), name: command.name.trim(), type: command.type };

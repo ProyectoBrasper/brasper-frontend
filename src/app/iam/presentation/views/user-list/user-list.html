@@ -74,6 +74,10 @@
                   <span>{{ 'users.changeRole' | translate }}</span>
                 </button>
               }
+              <button mat-menu-item (click)="onRename(user)">
+                <mat-icon>edit</mat-icon>
+                <span>{{ 'users.rename' | translate }}</span>
+              </button>
               <button mat-menu-item (click)="onResetPassword(user)">
                 <mat-icon>lock_reset</mat-icon>
                 <span>{{ 'users.resetPassword' | translate }}</span>

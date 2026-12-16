@@ -88,8 +88,9 @@ export class EmployeeForm extends BaseForm implements OnInit {
   ngOnInit(): void {
     this.staffStore.clearError();
     if (this.isEdit()) {
-      const { fullName, dni, hiredOn } = this.employeeForm.controls;
-      for (const control of [fullName, dni, hiredOn]) {
+      // The name can be corrected; the DNI and the hiring date cannot.
+      const { dni, hiredOn } = this.employeeForm.controls;
+      for (const control of [dni, hiredOn]) {
         control.disable();
       }
       this.staffStore.loadEmployee(this.employeeId()!);
@@ -100,6 +101,11 @@ export class EmployeeForm extends BaseForm implements OnInit {
     if (this.terminated()) {
       return;
     }
+    // A name of only spaces is blank for the backend (@NotBlank).
+    const fullName = this.employeeForm.controls.fullName;
+    if (!fullName.value.trim()) {
+      fullName.setValue('');
+    }
     if (this.employeeForm.invalid) {
       this.employeeForm.markAllAsTouched();
       return;
@@ -109,7 +115,7 @@ export class EmployeeForm extends BaseForm implements OnInit {
     if (this.isEdit()) {
       this.staffStore.updateEmployee(
         this.employeeId()!,
-        { position: value.position, monthlySalary, currency: 'PEN' },
+        { fullName: value.fullName, position: value.position, monthlySalary, currency: 'PEN' },
         ['/staff/employees'],
       );
       return;
