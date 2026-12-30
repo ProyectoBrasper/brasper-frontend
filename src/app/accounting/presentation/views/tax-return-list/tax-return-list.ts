@@ -87,7 +87,7 @@ export class TaxReturnList implements OnInit {
   onPay(taxReturn: TaxReturn): void {
     this.dialog
       .open<PayTaxReturnDialog, PayTaxReturnData, PayTaxReturnCommand>(PayTaxReturnDialog, {
-        data: { taxReturn, label: this.label(taxReturn.period()), bankAccounts: this.treasuryStore.bankAccounts() },
+        data: { taxReturn, label: this.label(taxReturn.period()), bankAccounts: this.treasuryStore.activeBankAccounts() },
         width: '520px',
       })
       .afterClosed()

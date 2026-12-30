@@ -1,14 +1,18 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Period } from '../../../../shared/domain/model/period';
+import { ActiveFilter, applyActiveFilter } from '../../../../shared/presentation/active-filter';
+import { ConfirmDialog } from '../../../../shared/presentation/components/confirm-dialog/confirm-dialog';
 import { PageHeader } from '../../../../shared/presentation/components/page-header/page-header';
 import { PeriodSelector } from '../../../../shared/presentation/components/period-selector/period-selector';
+import { StatusChip } from '../../../../shared/presentation/components/status-chip/status-chip';
 import { initialsOf } from '../../../../shared/presentation/initials';
 import { MoneyPipe } from '../../../../shared/presentation/money.pipe';
 import { TreasuryStore } from '../../../application/treasury.store';
@@ -29,7 +33,7 @@ const today = new Date();
 /**
  * Partners and their contributions (`/treasury/partners`): one card per partner with what they put in overall, and
  * the contributions of the chosen month (the backend sends them inside each partner, so the month is filtered here).
- * Admin and accounting register and correct partners and register contributions; management only reads.
+ * Admin and accounting register, correct and deactivate partners and register contributions; management only reads.
  */
 @Component({
   selector: 'app-partner-list',
@@ -37,12 +41,14 @@ const today = new Date();
     DatePipe,
     MatTableModule,
     MatButtonModule,
+    MatButtonToggleModule,
     MatIconModule,
     MatProgressBarModule,
     TranslatePipe,
     MoneyPipe,
     PageHeader,
     PeriodSelector,
+    StatusChip,
   ],
   templateUrl: './partner-list.html',
   styleUrl: './partner-list.css',
@@ -52,8 +58,14 @@ export class PartnerList implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly translate = inject(TranslateService);
 
+  /** Active by default. The contributions of the month below include every partner: they are history. */
+  readonly filter = signal<ActiveFilter>('ACTIVE');
+  readonly activeCount = computed(() => this.treasuryStore.activePartners().length);
+  readonly totalCount = computed(() => this.treasuryStore.partners().length);
   /** In the order they were registered, as the mockup shows them (a new partner goes last). */
-  readonly partners = computed(() => [...this.treasuryStore.partners()].sort((a, b) => a.id - b.id));
+  readonly partners = computed(() =>
+    applyActiveFilter(this.treasuryStore.partners(), this.filter()).sort((a, b) => a.id - b.id),
+  );
   readonly period = signal(new Period(today.getFullYear(), today.getMonth() + 1));
   readonly rows = computed(() => contributionsIn(this.treasuryStore.partners(), this.period()));
   readonly periodTotal = computed(() => contributionsTotal(this.rows()));
@@ -112,11 +124,20 @@ export class PartnerList implements OnInit {
       });
   }
 
+  /** Deactivates or reactivates after a confirmation; the contributions it already has do not change. */
+  onToggleActive(partner: Partner): void {
+    const key = partner.active ? 'partners.deactivate' : 'partners.reactivate';
+    ConfirmDialog.confirm(this.dialog, {
+      title: this.translate.instant(key + 'Title'),
+      message: this.translate.instant(key + 'Message', { name: partner.fullName }),
+    }).subscribe(() => this.treasuryStore.setPartnerActive(partner.id, !partner.active));
+  }
+
   onRegisterContribution(partner: Partner): void {
     this.dialog
       .open<RegisterContributionDialog, RegisterContributionData, RegisterContributionCommand>(
         RegisterContributionDialog,
-        { data: { partner, bankAccounts: this.treasuryStore.bankAccounts() }, width: '520px' },
+        { data: { partner, bankAccounts: this.treasuryStore.activeBankAccounts() }, width: '520px' },
       )
       .afterClosed()
       .subscribe((command) => {

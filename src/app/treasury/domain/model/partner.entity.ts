@@ -82,6 +82,7 @@ export class Partner implements BaseEntity {
   #role: string | null;
   #totalContributed: number;
   #contributions: PartnerContribution[];
+  #active: boolean;
 
   constructor(partner: {
     id: number;
@@ -89,12 +90,15 @@ export class Partner implements BaseEntity {
     role: string | null;
     totalContributed?: number;
     contributions?: PartnerContribution[];
+    /** Optional so fixtures that do not care can leave it out; absent means active. */
+    active?: boolean;
   }) {
     this.#id = partner.id;
     this.#fullName = partner.fullName;
     this.#role = partner.role;
     this.#totalContributed = partner.totalContributed ?? 0;
     this.#contributions = partner.contributions ?? [];
+    this.#active = partner.active ?? true;
   }
 
   get id(): number {
@@ -119,5 +123,10 @@ export class Partner implements BaseEntity {
 
   get contributions(): PartnerContribution[] {
     return this.#contributions;
+  }
+
+  /** False once deactivated: it keeps its contributions but takes no new ones. */
+  get active(): boolean {
+    return this.#active;
   }
 }

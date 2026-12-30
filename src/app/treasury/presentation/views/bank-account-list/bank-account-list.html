@@ -4,7 +4,7 @@
   [breadcrumbs]="[{ label: 'common.home' | translate, link: '/' }, { label: 'nav.bankAccounts' | translate }]"
 >
   @if (canWrite()) {
-    <button mat-stroked-button type="button" (click)="onTransfer()" [disabled]="accounts().length < 2">
+    <button mat-stroked-button type="button" (click)="onTransfer()" [disabled]="activeAccounts().length < 2">
       <mat-icon>swap_horiz</mat-icon>
       {{ 'bankAccounts.transfer' | translate }}
     </button>
@@ -28,13 +28,24 @@
   <span class="total-hint">{{ 'bankAccounts.accountsCount' | translate: { count: penCount() } }}</span>
 </section>
 
+<mat-button-toggle-group
+  class="active-filter"
+  hideSingleSelectionIndicator
+  [attr.aria-label]="'common.activeFilter' | translate"
+  [value]="filter()"
+  (change)="filter.set($event.value)"
+>
+  <mat-button-toggle value="ACTIVE">{{ 'bankAccounts.activeOnly' | translate }} ({{ activeCount() }})</mat-button-toggle>
+  <mat-button-toggle value="ALL">{{ 'bankAccounts.all' | translate }} ({{ totalCount() }})</mat-button-toggle>
+</mat-button-toggle-group>
+
 @if (loading()) {
   <mat-progress-bar mode="indeterminate" />
 }
 
 <section class="accounts">
   @for (account of accounts(); track account.id) {
-    <article class="account-card">
+    <article class="account-card" [class.inactive]="!account.active">
       <header class="account-head">
         <span class="account-icon" [class.cash]="account.type === 'PETTY_CASH'" aria-hidden="true">
           <mat-icon>{{ icon(account) }}</mat-icon>
@@ -59,6 +70,9 @@
           {{ 'bankAccounts.viewMovements' | translate }}
           <mat-icon aria-hidden="true">arrow_forward</mat-icon>
         </a>
+        @if (!account.active) {
+          <app-status-chip status="INACTIVE" labelPrefix="ledgerAccountStatus." />
+        }
       </footer>
     </article>
   } @empty {

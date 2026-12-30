@@ -50,6 +50,19 @@
   color: var(--mat-sys-on-surface-variant);
 }
 
+.partner-status {
+  margin-left: auto;
+}
+
+.partner-card.inactive h2,
+.partner-card.inactive .summary-value {
+  color: var(--mat-sys-outline);
+}
+
+.active-filter {
+  margin-bottom: 20px;
+}
+
 .partner-total {
   display: flex;
   flex-direction: column;

@@ -10,14 +10,18 @@ const PAYABLE_TYPES = ['SUPPLIER', 'TECHNICIAN', 'ACCOUNTING', 'SELF_DETRACTION'
 const LOAN_TYPES = ['RECEIVED', 'GRANTED'];
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Stored record → BankAccountResource (`openedOn` included, like the backend since the edit endpoint). */
-const accountResource = (account) => ({ ...account, openedOn: account.openedOn ?? null });
+/** Stored record → BankAccountResource. Records without `active` (older seeds) count as active. */
+const accountResource = (account) => ({ ...account, openedOn: account.openedOn ?? null, active: account.active ?? true });
+const ACCOUNT_INACTIVE = 'La cuenta bancaria está desactivada: reactívala antes de moverle dinero.';
+/** `?active=true|false` keeps only the resources in that state; without it, all of them. */
+const byActive = (resources, wanted) =>
+  wanted === undefined ? resources : resources.filter((resource) => resource.active === (wanted === 'true'));
 
 module.exports = (server, { db, problem, requireRoles, nextId }) => {
   const accounts = () => db.get('bank-accounts');
 
   server.get('/api/v1/bank-accounts', requireRoles(...READERS), (req, res) => {
-    res.json(accounts().sortBy('id').value().map(accountResource));
+    res.json(byActive(accounts().sortBy('id').value().map(accountResource), req.query.active));
   });
 
   server.get('/api/v1/bank-accounts/:id', requireRoles(...READERS), (req, res) => {
@@ -100,6 +104,24 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
       .write();
     res.json(accountResource(accounts().find({ id: account.id }).value()));
   });
+
+  // Deactivate / reactivate (backend BankAccountCommandService): the account (404), a 409 if it already is in that
+  // state, then a 409 when an account with money is deactivated.
+  for (const [action, active] of [['deactivate', false], ['reactivate', true]]) {
+    server.post(`/api/v1/bank-accounts/:id/${action}`, requireRoles(...WRITERS), (req, res) => {
+      const record = accounts().find({ id: Number(req.params.id) }).value();
+      if (!record) return problem(res, 404, 'Not Found', 'Cuenta bancaria no encontrada.');
+      if ((record.active ?? true) === active) {
+        return problem(res, 409, 'Conflict', active ? 'La cuenta bancaria ya está activa.' : 'La cuenta bancaria ya está desactivada.');
+      }
+      if (!active && record.currentBalance !== 0) {
+        return problem(res, 409, 'Conflict', 'Solo se desactiva una cuenta con saldo 0: transfiere o ajusta lo que queda primero.');
+      }
+      accounts().find({ id: record.id }).assign({ active }).write();
+      res.json(accountResource(accounts().find({ id: record.id }).value()));
+    });
+  }
+
   // ---------- Movements, adjustments and transfers ----------
   const movements = () => db.get('cash-movements');
   const findAccount = (id) => accounts().find({ id: Number(id) }).value();
@@ -141,6 +163,7 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     }
     const account = findAccount(req.params.id);
     if (!account) return problem(res, 404, 'Not Found', 'Cuenta bancaria no encontrada.');
+    if (account.active === false) return problem(res, 409, 'Conflict', ACCOUNT_INACTIVE);
     postMovement(account, body.occurredOn, body.direction, body.amount, cleanConcept(body.concept), 'ADJUSTMENT', null);
     res.status(201).json(accountResource(findAccount(account.id)));
   });
@@ -163,6 +186,7 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     }
     const to = findAccount(body.toAccountId);
     if (!to) return problem(res, 404, 'Not Found', 'Cuenta bancaria no encontrada.');
+    if (from.active === false || to.active === false) return problem(res, 409, 'Conflict', ACCOUNT_INACTIVE);
     if (from.currency !== to.currency) {
       return problem(res, 400, 'Bad Request', 'La moneda del monto debe coincidir con la de la cuenta.');
     }
@@ -216,6 +240,7 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     if (payable.status === 'PAID') return problem(res, 409, 'Conflict', PAYABLE_PAID);
     const account = findAccount(body.bankAccountId);
     if (!account) return problem(res, 404, 'Not Found', 'No se encontró la cuenta bancaria del pago.');
+    if (account.active === false) return problem(res, 409, 'Conflict', ACCOUNT_INACTIVE);
     if (account.currency !== payable.currency) {
       return problem(res, 400, 'Bad Request', 'La moneda del pago debe coincidir con la del pago pendiente y la cuenta.');
     }
@@ -330,6 +355,7 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     if (body.bankAccountId == null) return problem(res, 400, 'Bad Request', 'Indica la cuenta del préstamo.');
     const account = findAccount(body.bankAccountId);
     if (!account) return problem(res, 404, 'Not Found', 'No se encontró la cuenta bancaria del préstamo.');
+    if (account.active === false) return problem(res, 409, 'Conflict', ACCOUNT_INACTIVE);
     if (account.currency !== body.currency) {
       return problem(res, 400, 'Bad Request', 'La moneda del préstamo debe coincidir con la de la cuenta bancaria.');
     }
@@ -414,6 +440,7 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     if (installment.paid) return problem(res, 409, 'Conflict', 'La cuota ya está pagada.');
     const account = findAccount(body.bankAccountId);
     if (!account) return problem(res, 404, 'Not Found', 'No se encontró la cuenta bancaria del préstamo.');
+    if (account.active === false) return problem(res, 409, 'Conflict', ACCOUNT_INACTIVE);
     if (account.currency !== loan.currency) {
       return problem(res, 400, 'Bad Request', 'La moneda del préstamo debe coincidir con la de la cuenta bancaria.');
     }
@@ -446,6 +473,7 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     role: partner.role ?? null,
     totalContributed: sumCents(partner.contributions ?? [], 'amount') / 100,
     contributions: partner.contributions ?? [],
+    active: partner.active ?? true,
   });
   /** Contribution ids are global, like the backend table. */
   const nextContributionId = () =>
@@ -453,7 +481,7 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
   const optionalText = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
 
   server.get('/api/v1/partners', requireRoles(...READERS), (req, res) => {
-    res.json(partners().sortBy('id').value().map(partnerResource));
+    res.json(byActive(partners().sortBy('id').value().map(partnerResource), req.query.active));
   });
 
   server.get('/api/v1/partners/:id', requireRoles(...READERS), (req, res) => {
@@ -496,6 +524,19 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     res.json(partnerResource(findPartner(partner.id)));
   });
 
+  // Deactivate / reactivate: the partner (404), then a 409 if it already is in that state.
+  for (const [action, active] of [['deactivate', false], ['reactivate', true]]) {
+    server.post(`/api/v1/partners/:id/${action}`, requireRoles(...WRITERS), (req, res) => {
+      const record = partners().find({ id: Number(req.params.id) }).value();
+      if (!record) return problem(res, 404, 'Not Found', PARTNER_NOT_FOUND);
+      if ((record.active ?? true) === active) {
+        return problem(res, 409, 'Conflict', active ? 'El socio ya está activo.' : 'El socio ya está desactivado.');
+      }
+      partners().find({ id: record.id }).assign({ active }).write();
+      res.json(partnerResource(partners().find({ id: record.id }).value()));
+    });
+  }
+
   // Contribution: @Valid fields (400), the partner (404), only PEN (422), then the account when given (404). With an
   // account it posts a cash inflow there (concept in English, like the backend CashPostingEventHandler); without
   // one, or for an expense paid out of pocket, no cash moves. It answers with the whole partner (201).
@@ -509,11 +550,15 @@ module.exports = (server, { db, problem, requireRoles, nextId }) => {
     }
     const partner = findPartner(req.params.id);
     if (!partner) return problem(res, 404, 'Not Found', PARTNER_NOT_FOUND);
+    if (partner.active === false) {
+      return problem(res, 409, 'Conflict', 'El socio está desactivado: reactívalo antes de registrarle un aporte.');
+    }
     if (body.currency !== 'PEN') return problem(res, 422, 'Unprocessable Entity', 'Por ahora los importes solo pueden ser en PEN.');
     const account = body.bankAccountId == null ? null : findAccount(body.bankAccountId);
     if (body.bankAccountId != null && !account) {
       return problem(res, 404, 'Not Found', 'No se encontró la cuenta bancaria del aporte.');
     }
+    if (account?.active === false) return problem(res, 409, 'Conflict', ACCOUNT_INACTIVE);
     const contribution = {
       id: nextContributionId(),
       contributedOn: body.contributedOn,

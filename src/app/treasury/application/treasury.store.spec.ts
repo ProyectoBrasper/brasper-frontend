@@ -114,4 +114,24 @@ describe('TreasuryStore', () => {
     role = Role.ROLE_MANAGEMENT;
     expect(createStore().canWrite()).toBe(false);
   });
+
+  it('stops offering a deactivated account but keeps it for its history', () => {
+    const inactive = new BankAccount({ id: 2, bank: 'BCP', accountNumber: '002', type: BankAccountType.CHECKING, currency: 'PEN', openingBalance: 0, currentBalance: 0, active: false });
+    api['setBankAccountActive'] = vi.fn().mockReturnValue(of(inactive));
+    const store = createStore();
+    store.loadBankAccounts();
+    store.setBankAccountActive(2, false);
+    expect(api['setBankAccountActive']).toHaveBeenCalledWith(2, false);
+    expect(store.activeBankAccounts().map((a) => a.id)).toEqual([1, 3, 4]);
+    expect(store.getBankAccountById(2)?.active).toBe(false);
+  });
+
+  it('shows the API error and keeps the account active when it still has money', () => {
+    api['setBankAccountActive'] = vi.fn().mockReturnValue(throwError(() => new Error('Solo se desactiva una cuenta con saldo 0.')));
+    const store = createStore();
+    store.loadBankAccounts();
+    store.setBankAccountActive(1, false);
+    expect(store.error()).toBe('Solo se desactiva una cuenta con saldo 0.');
+    expect(store.activeBankAccounts()).toHaveLength(4);
+  });
 });

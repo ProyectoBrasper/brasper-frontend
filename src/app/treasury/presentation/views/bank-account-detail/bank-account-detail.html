@@ -14,14 +14,33 @@
       <mat-icon>edit</mat-icon>
       {{ 'common.edit' | translate }}
     </a>
-    <button mat-stroked-button type="button" (click)="onAdjust(current)">
-      <mat-icon>tune</mat-icon>
-      {{ 'bankAccounts.adjustment' | translate }}
-    </button>
-    <button mat-flat-button type="button" (click)="onTransfer(current)">
-      <mat-icon>swap_horiz</mat-icon>
-      {{ 'bankAccounts.transfer' | translate }}
-    </button>
+    @if (current.active) {
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="onToggleActive(current)"
+        [disabled]="!current.canBeDeactivated()"
+        disabledInteractive
+        [matTooltip]="'bankAccounts.deactivateNeedsZero' | translate"
+        [matTooltipDisabled]="current.canBeDeactivated()"
+      >
+        <mat-icon>block</mat-icon>
+        {{ 'bankAccounts.deactivate' | translate }}
+      </button>
+      <button mat-stroked-button type="button" (click)="onAdjust(current)">
+        <mat-icon>tune</mat-icon>
+        {{ 'bankAccounts.adjustment' | translate }}
+      </button>
+      <button mat-flat-button type="button" (click)="onTransfer(current)">
+        <mat-icon>swap_horiz</mat-icon>
+        {{ 'bankAccounts.transfer' | translate }}
+      </button>
+    } @else {
+      <button mat-flat-button type="button" (click)="onToggleActive(current)">
+        <mat-icon>settings_backup_restore</mat-icon>
+        {{ 'bankAccounts.reactivate' | translate }}
+      </button>
+    }
   }
 </app-page-header>
 
@@ -30,6 +49,13 @@
     <mat-icon>error</mat-icon>
     <span>{{ error() }}</span>
   </div>
+}
+
+@if (current && !current.active) {
+  <p class="inactive-note">
+    <mat-icon aria-hidden="true">block</mat-icon>
+    {{ 'bankAccounts.inactiveNote' | translate }}
+  </p>
 }
 
 @if (current) {

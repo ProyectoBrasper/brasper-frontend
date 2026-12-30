@@ -30,6 +30,8 @@ export interface PartnerResource extends BaseResource {
   role: string | null;
   totalContributed: number;
   contributions: PartnerContributionResource[];
+  /** Comes back from the API; it is never sent on update. */
+  active?: boolean;
 }
 
 /** Envelope for a partner collection (the API returns a plain array). */
@@ -81,6 +83,7 @@ export class PartnerAssembler implements BaseAssembler<Partner, PartnerResource,
             concept: contribution.concept ?? null,
           }),
       ),
+      active: resource.active ?? true,
     });
   }
 
@@ -132,6 +135,14 @@ export class PartnersApiEndpoint extends BaseApiEndpoint<Partner, PartnerResourc
     return this.http.put<PartnerResource>(`${this.endpointUrl}/${id}`, request).pipe(
       map((resource) => this.assembler.toEntityFromResource(resource)),
       catchError(this.handleError('Failed to update partner')),
+    );
+  }
+
+  /** `POST /{id}/deactivate` or `/reactivate`; already in that state is a 409. */
+  changeStatus(id: number, active: boolean): Observable<Partner> {
+    return this.http.post<PartnerResource>(`${this.endpointUrl}/${id}/${active ? 'reactivate' : 'deactivate'}`, {}).pipe(
+      map((resource) => this.assembler.toEntityFromResource(resource)),
+      catchError(this.handleError('Failed to change the partner status')),
     );
   }
 

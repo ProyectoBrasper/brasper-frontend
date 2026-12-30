@@ -1,3 +1,15 @@
+.inactive-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border-radius: var(--brasper-radius-md);
+  background: var(--brasper-neutral-container);
+  color: var(--brasper-neutral);
+  font: var(--mat-sys-body-medium);
+}
+
 .summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

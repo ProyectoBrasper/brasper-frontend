@@ -103,7 +103,7 @@ export class InvoiceDetail {
     if (!invoice) return;
     this.dialog
       .open<RegisterPaymentDialog, RegisterPaymentData, InvoicePayment>(RegisterPaymentDialog, {
-        data: { invoice, payments: this.payments(), bankAccounts: this.treasuryStore.bankAccounts() },
+        data: { invoice, payments: this.payments(), bankAccounts: this.treasuryStore.activeBankAccounts() },
         width: '520px',
       })
       .afterClosed()

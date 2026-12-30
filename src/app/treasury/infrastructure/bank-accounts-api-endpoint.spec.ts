@@ -119,4 +119,16 @@ describe('BankAccountsApiEndpoint', () => {
     });
     request.flush({ id: 1, bank: 'BCP', accountNumber: '193', type: 'CHECKING', currency: 'PEN', openingBalance: 450000, currentBalance: 316450 });
   });
+
+  it('deactivates and reactivates with a POST and maps the status it answers', () => {
+    const stored = { id: 5, bank: 'BBVA', accountNumber: '1', type: 'CHECKING', currency: 'PEN', openingBalance: 0, currentBalance: 0 };
+    for (const [active, action] of [[false, 'deactivate'], [true, 'reactivate']] as const) {
+      let answered: boolean | undefined;
+      endpoint.changeStatus(5, active).subscribe((account) => (answered = account.active));
+      const request = http.expectOne((r) => r.url.endsWith(`/bank-accounts/5/${action}`));
+      expect(request.request.method).toBe('POST');
+      request.flush({ ...stored, active });
+      expect(answered).toBe(active);
+    }
+  });
 });

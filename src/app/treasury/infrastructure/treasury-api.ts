@@ -47,6 +47,10 @@ export class TreasuryApi extends BaseApi {
     return this.bankAccountsEndpoint.correct(id, command);
   }
 
+  setBankAccountActive(id: number, active: boolean): Observable<BankAccount> {
+    return this.bankAccountsEndpoint.changeStatus(id, active);
+  }
+
   getBankAccountById(id: number): Observable<BankAccount> {
     return this.bankAccountsEndpoint.getById(id);
   }
@@ -109,6 +113,10 @@ export class TreasuryApi extends BaseApi {
 
   updatePartner(id: number, command: UpdatePartnerCommand): Observable<Partner> {
     return this.partnersEndpoint.correct(id, command);
+  }
+
+  setPartnerActive(id: number, active: boolean): Observable<Partner> {
+    return this.partnersEndpoint.changeStatus(id, active);
   }
 
   registerContribution(partnerId: number, command: RegisterContributionCommand): Observable<Partner> {

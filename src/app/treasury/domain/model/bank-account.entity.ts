@@ -32,6 +32,7 @@ export class BankAccount implements BaseEntity {
   #openingBalance: number;
   #openedOn: string | null;
   #currentBalance: number;
+  #active: boolean;
 
   constructor(account: {
     id: number;
@@ -43,6 +44,8 @@ export class BankAccount implements BaseEntity {
     /** `yyyy-MM-dd`; optional so fixtures that do not care can leave it out. */
     openedOn?: string | null;
     currentBalance: number;
+    /** Optional so fixtures that do not care can leave it out; absent means active. */
+    active?: boolean;
   }) {
     this.#id = account.id;
     this.#bank = account.bank;
@@ -52,6 +55,7 @@ export class BankAccount implements BaseEntity {
     this.#openingBalance = account.openingBalance;
     this.#openedOn = account.openedOn ?? null;
     this.#currentBalance = account.currentBalance;
+    this.#active = account.active ?? true;
   }
 
   get id(): number {
@@ -88,5 +92,15 @@ export class BankAccount implements BaseEntity {
 
   get currentBalance(): number {
     return this.#currentBalance;
+  }
+
+  /** False once deactivated: it keeps its movements but takes no new ones. */
+  get active(): boolean {
+    return this.#active;
+  }
+
+  /** Only an active account with a zero balance can be deactivated (backend rule). */
+  canBeDeactivated(): boolean {
+    return this.#active && this.#currentBalance === 0;
   }
 }

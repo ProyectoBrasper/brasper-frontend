@@ -77,10 +77,10 @@ export class LoanForm extends BaseForm implements OnInit {
   readonly types = LOAN_TYPES;
   readonly loading = this.treasuryStore.loading;
   readonly error = this.treasuryStore.error;
-  /** Accounts in the loan currency, checking ones first (the same ones that can pay a payable). */
+  /** Active accounts in the loan currency, checking ones first (the same ones that can pay a payable). */
   readonly accounts = computed(() =>
     this.treasuryStore
-      .bankAccounts()
+      .activeBankAccounts()
       .filter((account) => account.currency === LOAN_CURRENCY)
       .sort((a, b) => this.rank(a) - this.rank(b) || a.id - b.id),
   );

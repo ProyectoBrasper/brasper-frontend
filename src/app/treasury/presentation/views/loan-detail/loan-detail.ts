@@ -124,7 +124,7 @@ export class LoanDetail {
   onPay(loan: Loan, installment: LoanInstallment, number: number): void {
     this.dialog
       .open<PayInstallmentDialog, PayInstallmentData, PayInstallmentCommand>(PayInstallmentDialog, {
-        data: { loan, installment, number, bankAccounts: this.treasuryStore.bankAccounts() },
+        data: { loan, installment, number, bankAccounts: this.treasuryStore.activeBankAccounts() },
         width: '520px',
       })
       .afterClosed()

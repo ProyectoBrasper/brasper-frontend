@@ -40,6 +40,7 @@ package "app" {
         - #openingBalance: number
         - #openedOn: string | null
         - #currentBalance: number
+        - #active: boolean
         +id: number
         +bank: Bank
         +accountNumber: string
@@ -48,6 +49,8 @@ package "app" {
         +openingBalance: number
         +openedOn: string | null
         +currentBalance: number
+        +active: boolean
+        +canBeDeactivated(): boolean
       }
       BankAccount ..|> app.shared.domain.model.BaseEntity : implements
 
@@ -268,11 +271,13 @@ package "app" {
         - #role: string | null
         - #totalContributed: number
         - #contributions: PartnerContribution[]
+        - #active: boolean
         +id: number
         +fullName: string
         +role: string | null
         +totalContributed: number
         +contributions: PartnerContribution[]
+        +active: boolean
       }
       Partner ..|> app.shared.domain.model.BaseEntity : implements
 
@@ -350,6 +355,7 @@ package "app" {
         +openingBalance: number
         +openedOn: string | null
         +currentBalance: number
+        +active: boolean
       }
       class CashMovementResource <<Resource>> {
         +id: number
@@ -404,6 +410,7 @@ package "app" {
         +role: string | null
         +totalContributed: number
         +contributions: PartnerContributionResource[]
+        +active: boolean
       }
       class PartnerContributionResource <<Resource>> {
         +id: number
@@ -470,6 +477,7 @@ package "app" {
       class BankAccountsApiEndpoint {
         +open(command: OpenBankAccountCommand): Observable<BankAccount>
         +correct(id: number, command: UpdateBankAccountCommand): Observable<BankAccount>
+        +changeStatus(id: number, active: boolean): Observable<BankAccount>
         +getMovements(id: number, year: number, month: number): Observable<CashMovement[]>
         +adjust(id: number, command: RegisterAdjustmentCommand): Observable<BankAccount>
         +transfer(command: TransferFundsCommand): Observable<BankAccount>
@@ -501,6 +509,7 @@ package "app" {
       class PartnersApiEndpoint {
         +register(command: RegisterPartnerCommand): Observable<Partner>
         +correct(id: number, command: UpdatePartnerCommand): Observable<Partner>
+        +changeStatus(id: number, active: boolean): Observable<Partner>
         +registerContribution(partnerId: number, command: RegisterContributionCommand): Observable<Partner>
       }
       note right of PartnersApiEndpoint
@@ -516,6 +525,7 @@ package "app" {
         +getBankAccounts(): Observable<BankAccount[]>
         +openBankAccount(command: OpenBankAccountCommand): Observable<BankAccount>
         +updateBankAccount(id: number, command: UpdateBankAccountCommand): Observable<BankAccount>
+        +setBankAccountActive(id: number, active: boolean): Observable<BankAccount>
         +getBankAccountById(id: number): Observable<BankAccount>
         +getMovements(bankAccountId: number, year: number, month: number): Observable<CashMovement[]>
         +registerAdjustment(bankAccountId: number, command: RegisterAdjustmentCommand): Observable<BankAccount>
@@ -532,6 +542,7 @@ package "app" {
         +getPartners(): Observable<Partner[]>
         +registerPartner(command: RegisterPartnerCommand): Observable<Partner>
         +updatePartner(id: number, command: UpdatePartnerCommand): Observable<Partner>
+        +setPartnerActive(id: number, active: boolean): Observable<Partner>
         +registerContribution(partnerId: number, command: RegisterContributionCommand): Observable<Partner>
       }
 
@@ -582,6 +593,7 @@ package "app" {
         -loadingSignal: WritableSignal<boolean>
         -errorSignal: WritableSignal<string | null>
         +bankAccounts: Signal<BankAccount[]>
+        +activeBankAccounts: Signal<BankAccount[]>
         +totalBalance: Signal<number>
         +canWrite: Signal<boolean>
         +movements: Signal<CashMovement[]>
@@ -590,11 +602,13 @@ package "app" {
         +outstandingPayables: Signal<number>
         +loans: Signal<Loan[]>
         +partners: Signal<Partner[]>
+        +activePartners: Signal<Partner[]>
         +loading: Signal<boolean>
         +error: Signal<string | null>
         +loadBankAccounts(): void
         +openBankAccount(command: OpenBankAccountCommand, navigateTo: string[]): void
         +updateBankAccount(id: number, command: UpdateBankAccountCommand, navigateTo: string[]): void
+        +setBankAccountActive(id: number, active: boolean): void
         +loadBankAccount(id: number): void
         +loadMovements(bankAccountId: number, period: Period): void
         +registerAdjustment(bankAccountId: number, command: RegisterAdjustmentCommand): void
@@ -614,6 +628,7 @@ package "app" {
         +loadPartners(): void
         +registerPartner(command: RegisterPartnerCommand): void
         +updatePartner(id: number, command: UpdatePartnerCommand): void
+        +setPartnerActive(id: number, active: boolean): void
         +registerContribution(partnerId: number, command: RegisterContributionCommand): void
         +getBankAccountById(id: number): BankAccount | undefined
       }
@@ -708,7 +723,9 @@ package "app" {
           -treasuryStore: TreasuryStore
           -dialog: MatDialog
           -router: Router
+          +filter: WritableSignal<ActiveFilter>
           +accounts: Signal<BankAccount[]>
+          +activeAccounts: Signal<BankAccount[]>
           +totalBalance: Signal<number>
           +canWrite: Signal<boolean>
           +tone(account: BankAccount): string
@@ -737,6 +754,7 @@ package "app" {
           +columns: string[]
           +dataSource: Signal<MatTableDataSource<CashMovement>>
           +paginator: Signal<MatPaginator>
+          +onToggleActive(account: BankAccount): void
           +onAdjust(account: BankAccount): void
           +onTransfer(account: BankAccount): void
         }
@@ -813,6 +831,7 @@ package "app" {
         class PartnerList <<Component>> {
           -treasuryStore: TreasuryStore
           -dialog: MatDialog
+          +filter: WritableSignal<ActiveFilter>
           +partners: Signal<Partner[]>
           +period: WritableSignal<Period>
           +rows: Signal<{partner: Partner, contribution: PartnerContribution}[]>
@@ -820,6 +839,7 @@ package "app" {
           +destination(contribution: PartnerContribution): string
           +onRegisterPartner(): void
           +onEditPartner(partner: Partner): void
+          +onToggleActive(partner: Partner): void
           +onRegisterContribution(partner: Partner): void
         }
       }

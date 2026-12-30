@@ -104,4 +104,15 @@ describe('PartnersApiEndpoint', () => {
       .flush({ title: 'Conflict', status: 409, detail: 'Ya existe un socio con ese nombre.' }, { status: 409, statusText: 'Conflict' });
     expect(message).toBe('Ya existe un socio con ese nombre.');
   });
+
+  it('deactivates and reactivates with a POST and maps the status it answers', () => {
+    for (const [active, action] of [[false, 'deactivate'], [true, 'reactivate']] as const) {
+      let answered: boolean | undefined;
+      endpoint.changeStatus(1, active).subscribe((partner) => (answered = partner.active));
+      const request = http.expectOne((r) => r.url.endsWith(`/partners/1/${action}`));
+      expect(request.request.method).toBe('POST');
+      request.flush({ ...resource, active });
+      expect(answered).toBe(active);
+    }
+  });
 });
