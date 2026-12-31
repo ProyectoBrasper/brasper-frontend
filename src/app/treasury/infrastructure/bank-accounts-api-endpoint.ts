@@ -46,6 +46,8 @@ export interface BankAccountResource extends BaseResource {
   openingBalance: number;
   openedOn?: string | null;
   currentBalance: number;
+  /** Comes back from the API; it is never sent on update. */
+  active?: boolean;
 }
 
 /** Envelope for a bank account collection (the API returns a plain array). */
@@ -69,6 +71,7 @@ export class BankAccountAssembler implements BaseAssembler<BankAccount, BankAcco
       openingBalance: Number(resource.openingBalance),
       openedOn: resource.openedOn ?? null,
       currentBalance: Number(resource.currentBalance),
+      active: resource.active ?? true,
     });
   }
 
@@ -137,6 +140,14 @@ export class BankAccountsApiEndpoint extends BaseApiEndpoint<
     return this.http.put<BankAccountResource>(`${this.endpointUrl}/${id}`, request).pipe(
       map((resource) => this.assembler.toEntityFromResource(resource)),
       catchError(this.handleError('Failed to update bank account')),
+    );
+  }
+
+  /** `POST /{id}/deactivate` or `/reactivate`; already in that state, or a balance other than zero, is a 409. */
+  changeStatus(id: number, active: boolean): Observable<BankAccount> {
+    return this.http.post<BankAccountResource>(`${this.endpointUrl}/${id}/${active ? 'reactivate' : 'deactivate'}`, {}).pipe(
+      map((resource) => this.assembler.toEntityFromResource(resource)),
+      catchError(this.handleError('Failed to change the bank account status')),
     );
   }
 

@@ -135,7 +135,7 @@ export class FixedCostList {
             fixedCost: cost,
             period: this.period(),
             pending: this.pending(cost),
-            bankAccounts: this.treasuryStore.bankAccounts(),
+            bankAccounts: this.treasuryStore.activeBankAccounts(),
           },
           width: '520px',
         },

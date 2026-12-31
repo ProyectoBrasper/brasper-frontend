@@ -116,8 +116,11 @@ export class ExpenseForm extends BaseForm implements OnInit {
       .filter((project) => project.status !== ProjectStatus.CANCELLED || project.id === current)
       .sort((a, b) => a.code.localeCompare(b.code));
   });
-  readonly partners = this.treasuryStore.partners;
-  readonly accounts = computed(() => accountsFor(this.value().paymentMethod ?? PaymentMethod.BANK_ACCOUNT, this.treasuryStore.bankAccounts()));
+  /** Only active partners and accounts: both are chosen just once, a correction shows them as plain text. */
+  readonly partners = this.treasuryStore.activePartners;
+  readonly accounts = computed(() =>
+    accountsFor(this.value().paymentMethod ?? PaymentMethod.BANK_ACCOUNT, this.treasuryStore.activeBankAccounts()),
+  );
   readonly isInvoice = computed(() => this.value().voucherType === VoucherType.INVOICE);
   readonly withAccount = computed(() => needsAccount(this.value().paymentMethod ?? PaymentMethod.BANK_ACCOUNT));
   readonly taxParameters = this.accountingStore.taxParameters;
@@ -283,7 +286,7 @@ export class ExpenseForm extends BaseForm implements OnInit {
       partner.disable({ emitEvent: false });
       account.enable({ emitEvent: false });
       // The account chosen for another method may not be valid for this one.
-      const valid = accountsFor(method, this.treasuryStore.bankAccounts()).some((a) => a.id === account.value);
+      const valid = accountsFor(method, this.treasuryStore.activeBankAccounts()).some((a) => a.id === account.value);
       if (!valid) {
         account.setValue(null, { emitEvent: false });
       }

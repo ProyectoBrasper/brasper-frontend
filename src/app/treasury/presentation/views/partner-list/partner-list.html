@@ -19,9 +19,20 @@
   </div>
 }
 
+<mat-button-toggle-group
+  class="active-filter"
+  hideSingleSelectionIndicator
+  [attr.aria-label]="'common.activeFilter' | translate"
+  [value]="filter()"
+  (change)="filter.set($event.value)"
+>
+  <mat-button-toggle value="ACTIVE">{{ 'common.activeOnly' | translate }} ({{ activeCount() }})</mat-button-toggle>
+  <mat-button-toggle value="ALL">{{ 'common.all' | translate }} ({{ totalCount() }})</mat-button-toggle>
+</mat-button-toggle-group>
+
 <section class="cards" [attr.aria-label]="'nav.partners' | translate">
   @for (partner of partners(); track partner.id) {
-    <article class="partner-card">
+    <article class="partner-card" [class.inactive]="!partner.active">
       <div class="partner-head">
         <span class="avatar" aria-hidden="true">{{ initials(partner) }}</span>
         <div class="partner-name">
@@ -30,6 +41,9 @@
             <p>{{ partner.role }}</p>
           }
         </div>
+        @if (!partner.active) {
+          <app-status-chip class="partner-status" status="INACTIVE" />
+        }
       </div>
       <div class="partner-total">
         <span class="summary-label">{{ 'partners.totalContributed' | translate }}</span>
@@ -49,12 +63,23 @@
           <button
             mat-stroked-button
             type="button"
-            (click)="onRegisterContribution(partner)"
-            [attr.aria-label]="'partners.registerContributionFor' | translate: { name: partner.fullName }"
+            (click)="onToggleActive(partner)"
+            [attr.aria-label]="(partner.active ? 'partners.deactivateItem' : 'partners.reactivateItem') | translate: { name: partner.fullName }"
           >
-            <mat-icon>add_circle</mat-icon>
-            {{ 'partners.registerContribution' | translate }}
+            <mat-icon>{{ partner.active ? 'block' : 'settings_backup_restore' }}</mat-icon>
+            {{ (partner.active ? 'partners.deactivate' : 'partners.reactivate') | translate }}
           </button>
+          @if (partner.active) {
+            <button
+              mat-stroked-button
+              type="button"
+              (click)="onRegisterContribution(partner)"
+              [attr.aria-label]="'partners.registerContributionFor' | translate: { name: partner.fullName }"
+            >
+              <mat-icon>add_circle</mat-icon>
+              {{ 'partners.registerContribution' | translate }}
+            </button>
+          }
         </div>
       }
     </article>

@@ -126,7 +126,21 @@
   color: var(--mat-sys-on-surface-variant);
 }
 
+.account-card.inactive h2,
+.account-card.inactive .balance-value {
+  color: var(--mat-sys-outline);
+}
+
+.active-filter {
+  margin-bottom: 20px;
+}
+
 .account-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   padding-top: 16px;
   border-top: 1px solid var(--mat-sys-outline-variant);
 }

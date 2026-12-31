@@ -6,9 +6,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Period } from '../../../../shared/domain/model/period';
+import { ConfirmDialog } from '../../../../shared/presentation/components/confirm-dialog/confirm-dialog';
 import { PageHeader } from '../../../../shared/presentation/components/page-header/page-header';
 import { PeriodSelector } from '../../../../shared/presentation/components/period-selector/period-selector';
 import { MoneyPipe } from '../../../../shared/presentation/money.pipe';
@@ -24,7 +26,7 @@ const today = new Date();
 /**
  * One account (`/treasury/bank-accounts/:id`): balances and the movements of the chosen month with their
  * totals. Admin and accounting correct the account data, register adjustments (the only way to correct a balance) and
- * transfers.
+ * transfers, and deactivate it once its balance is zero; inactive, it only shows its history.
  */
 @Component({
   selector: 'app-bank-account-detail',
@@ -35,6 +37,7 @@ const today = new Date();
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
+    MatTooltipModule,
     TranslatePipe,
     MoneyPipe,
     PageHeader,
@@ -47,6 +50,7 @@ const today = new Date();
 export class BankAccountDetail {
   private readonly treasuryStore = inject(TreasuryStore);
   private readonly dialog = inject(MatDialog);
+  private readonly translate = inject(TranslateService);
 
   /** Route parameter (`:id`), bound by `withComponentInputBinding`. */
   readonly id = input.required<string>();
@@ -94,6 +98,19 @@ export class BankAccountDetail {
     return account.type === 'PETTY_CASH' ? 'account_balance_wallet' : 'account_balance';
   }
 
+  /** Deactivates or reactivates after a confirmation; the backend only takes a zero balance. */
+  onToggleActive(account: BankAccount): void {
+    // The button stays focusable so its tooltip explains why; it does nothing with a balance.
+    if (account.active && !account.canBeDeactivated()) {
+      return;
+    }
+    const key = account.active ? 'bankAccounts.deactivate' : 'bankAccounts.reactivate';
+    ConfirmDialog.confirm(this.dialog, {
+      title: this.translate.instant(key + 'Title'),
+      message: this.translate.instant(key + 'Message', { name: `${this.translate.instant('bank.' + account.bank)} · ${account.accountNumber}` }),
+    }).subscribe(() => this.treasuryStore.setBankAccountActive(account.id, !account.active));
+  }
+
   onAdjust(account: BankAccount): void {
     this.dialog
       .open<RegisterAdjustmentDialog, BankAccount, RegisterAdjustmentCommand>(RegisterAdjustmentDialog, {
@@ -111,7 +128,7 @@ export class BankAccountDetail {
   onTransfer(account: BankAccount): void {
     this.dialog
       .open<TransferFundsDialog, TransferFundsData, TransferFundsCommand>(TransferFundsDialog, {
-        data: { accounts: this.treasuryStore.bankAccounts(), fromAccountId: account.id },
+        data: { accounts: this.treasuryStore.activeBankAccounts(), fromAccountId: account.id },
         width: '520px',
       })
       .afterClosed()

@@ -49,6 +49,10 @@ export class TreasuryStore {
 
   readonly bankAccounts = this.bankAccountsSignal.asReadonly();
   readonly partners = this.partnersSignal.asReadonly();
+  /** What every form offers to move money: the backend rejects a movement on an inactive account. */
+  readonly activeBankAccounts = computed(() => this.bankAccountsSignal().filter((account) => account.active));
+  /** What a new expense offers: an inactive partner takes no contributions. */
+  readonly activePartners = computed(() => this.partnersSignal().filter((partner) => partner.active));
   /** Movements of the shown account and month, in date order. */
   readonly movements = this.movementsSignal.asReadonly();
   /** Inflows and outflows of the shown movements. */
@@ -94,6 +98,13 @@ export class TreasuryStore {
       this.upsertAccount(account);
       void this.router.navigate(navigateTo);
     });
+  }
+
+  /** Deactivates (only with a zero balance, else a 409) or reactivates an account. Its movements do not change. */
+  setBankAccountActive(id: number, active: boolean): void {
+    this.run(this.treasuryApi.setBankAccountActive(id, active), 'Failed to change the bank account status', (account) =>
+      this.upsertAccount(account),
+    );
   }
 
   /** Re-reads one account (the detail may be opened directly by URL, and balances change). */
@@ -236,6 +247,13 @@ export class TreasuryStore {
   /** Corrects a partner's name and role; another partner's name is a 409. Its contributions do not change. */
   updatePartner(id: number, command: UpdatePartnerCommand): void {
     this.run(this.treasuryApi.updatePartner(id, command), 'Failed to update partner', (partner) =>
+      this.upsertPartner(partner),
+    );
+  }
+
+  /** Deactivates or reactivates a partner. The contributions it already has do not change. */
+  setPartnerActive(id: number, active: boolean): void {
+    this.run(this.treasuryApi.setPartnerActive(id, active), 'Failed to change the partner status', (partner) =>
       this.upsertPartner(partner),
     );
   }

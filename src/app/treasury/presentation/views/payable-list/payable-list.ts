@@ -147,7 +147,7 @@ export class PayableList implements OnInit {
     this.dialog
       .open<RegisterPayablePaymentDialog, RegisterPayablePaymentData, RegisterPayablePaymentCommand>(
         RegisterPayablePaymentDialog,
-        { data: { payable, bankAccounts: this.treasuryStore.bankAccounts() }, width: '520px' },
+        { data: { payable, bankAccounts: this.treasuryStore.activeBankAccounts() }, width: '520px' },
       )
       .afterClosed()
       .subscribe((command) => {

@@ -105,4 +105,13 @@ describe('TreasuryStore — partners', () => {
     expect(store.getPartnerById(2)?.totalContributed).toBe(25000);
     expect(api['getBankAccounts']).not.toHaveBeenCalled();
   });
+
+  it('stops offering a deactivated partner but keeps it for its history', () => {
+    api['setPartnerActive'] = vi.fn().mockReturnValue(of(new Partner({ id: 1, fullName: 'Roberto Salas Lazo', role: null, active: false })));
+    const store = createStore();
+    store.setPartnerActive(1, false);
+    expect(api['setPartnerActive']).toHaveBeenCalledWith(1, false);
+    expect(store.activePartners().map((p) => p.id)).toEqual([2]);
+    expect(store.partners().map((p) => p.id)).toEqual([1, 2]);
+  });
 });

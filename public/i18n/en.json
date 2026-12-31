@@ -573,7 +573,17 @@
     "noMovements": "No movements in this period.",
     "edit": "Edit account",
     "editSubtitle": "Correct the details the account was opened with",
-    "editNote": "Once the account has movements, only the bank and the number can change."
+    "editNote": "Once the account has movements, only the bank and the number can change.",
+    "all": "All",
+    "activeOnly": "Active",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivateTitle": "Deactivate account",
+    "deactivateMessage": "{{name}} will no longer be offered for collections, payments and transfers. Its movements do not change. You can reactivate it at any time.",
+    "reactivateTitle": "Reactivate account",
+    "reactivateMessage": "{{name}} will be offered again for collections, payments and transfers.",
+    "deactivateNeedsZero": "Only an account with a zero balance can be deactivated: transfer or adjust what is left first.",
+    "inactiveNote": "Inactive account: it keeps its movements but takes no new ones. Reactivate it to use it again."
   },
   "movementDirection": {
     "INFLOW": "Inflow",
@@ -752,7 +762,15 @@
     "fullNameHint": "It must be unique.",
     "roleOptional": "Role (optional)",
     "edit": "Edit partner",
-    "editFor": "Edit {{name}}"
+    "editFor": "Edit {{name}}",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivateItem": "Deactivate {{name}}",
+    "reactivateItem": "Reactivate {{name}}",
+    "deactivateTitle": "Deactivate partner",
+    "deactivateMessage": "{{name}} will no longer be offered for new contributions and expenses. Existing contributions do not change. You can reactivate them at any time.",
+    "reactivateTitle": "Reactivate partner",
+    "reactivateMessage": "{{name}} will be offered again for new contributions and expenses."
   },
   "ledgerAccountType": {
     "ASSET": "Asset",

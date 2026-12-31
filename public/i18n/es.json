@@ -573,7 +573,17 @@
     "noMovements": "No hay movimientos en este período.",
     "edit": "Editar cuenta",
     "editSubtitle": "Corrige los datos con los que se abrió la cuenta",
-    "editNote": "Si la cuenta ya tiene movimientos, solo se pueden cambiar el banco y el número."
+    "editNote": "Si la cuenta ya tiene movimientos, solo se pueden cambiar el banco y el número.",
+    "all": "Todas",
+    "activeOnly": "Activas",
+    "deactivate": "Desactivar",
+    "reactivate": "Reactivar",
+    "deactivateTitle": "Desactivar cuenta",
+    "deactivateMessage": "{{name}} dejará de aparecer para cobros, pagos y transferencias. Sus movimientos no cambian. Puedes reactivarla cuando quieras.",
+    "reactivateTitle": "Reactivar cuenta",
+    "reactivateMessage": "{{name}} volverá a aparecer para cobros, pagos y transferencias.",
+    "deactivateNeedsZero": "Solo se desactiva una cuenta con saldo 0: transfiere o ajusta lo que queda primero.",
+    "inactiveNote": "Cuenta desactivada: conserva sus movimientos, pero no recibe nuevos. Reactívala para volver a usarla."
   },
   "movementDirection": {
     "INFLOW": "Ingreso",
@@ -752,7 +762,15 @@
     "fullNameHint": "Debe ser único.",
     "roleOptional": "Cargo (opcional)",
     "edit": "Editar socio",
-    "editFor": "Editar a {{name}}"
+    "editFor": "Editar a {{name}}",
+    "deactivate": "Desactivar",
+    "reactivate": "Reactivar",
+    "deactivateItem": "Desactivar a {{name}}",
+    "reactivateItem": "Reactivar a {{name}}",
+    "deactivateTitle": "Desactivar socio",
+    "deactivateMessage": "{{name}} dejará de aparecer para aportes y gastos nuevos. Sus aportes no cambian. Puedes reactivarlo cuando quieras.",
+    "reactivateTitle": "Reactivar socio",
+    "reactivateMessage": "{{name}} volverá a aparecer para aportes y gastos nuevos."
   },
   "ledgerAccountType": {
     "ASSET": "Activo",
